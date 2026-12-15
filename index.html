@@ -263,6 +263,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .obs .tab.next,.obs .hp.next,.obs .a.next,.obs .node.next,.tile.next{box-shadow:0 0 0 2px #6aa6ff inset;border-color:#6aa6ff}
 .tile.next{box-shadow:0 0 0 3px #9cc2ff inset}
 @media (max-width:520px){.stat b{font-size:21px}.obar .opill:not(#slo){display:none}}
+.wf{display:flex;flex-direction:column;gap:5px}
+.wr{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr) 3.8em;gap:8px;align-items:center;font:12px "JetBrains Mono",monospace}
+.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ot)}
+.wn b{color:#6e9fff;font-weight:600;margin-right:6px}
+.wn em{display:block;font-style:normal;color:#f2495c;white-space:normal;font-size:11.5px}
+.wb{position:relative;height:14px;background:#1b1e23;border-radius:2px}
+.wb i{position:absolute;top:2px;bottom:2px;border-radius:2px;background:#5794f2}
+.wb i.db{background:#b877d9}.wb i.ext{background:#4ec9b0}.wb i.net{background:#ff9830}.wb i.bad{background:#f2495c}
+.wt{text-align:right;color:var(--om)}
+.otb tr.on td{background:#1d2738}
+.otb td button.next,.obs .seg button.next{box-shadow:0 0 0 2px #6aa6ff inset;border-radius:4px;padding:4px 6px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.obs .seg button{background:var(--op);border:1px solid var(--ol);border-radius:4px;color:var(--om);min-height:40px;padding:0 14px;font-weight:600;font-size:13px}
+.obs .seg button.on{color:var(--ot);background:#1d2738;border-color:#5794f2}
+.path{display:flex;align-items:stretch;overflow-x:auto;padding:4px 0 6px}
+.hop{flex:0 0 auto;width:132px;background:var(--ob);border:1px solid var(--ol);border-top:3px solid #73bf69;border-radius:4px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;font:11.5px "JetBrains Mono",monospace;color:var(--ot)}
+.hop b{font:600 12px "IBM Plex Sans JP",sans-serif}
+.hop small{color:var(--om);font-size:10.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hop.w{border-top-color:#ff9830}.hop.c{border-top-color:#f2495c}
+.hop span.w{color:#ff9830;font-weight:700}.hop span.c{color:#f2495c;font-weight:700}
+.pl{flex:0 0 16px;align-self:center;height:2px;background:#73bf69}
+.pl.w{background:#ff9830}.pl.c{background:repeating-linear-gradient(90deg,#f2495c 0 4px,transparent 4px 7px)}
+.otb .sm{display:block;color:var(--om);font:11px "JetBrains Mono",monospace}
+.syn .skip{color:#5b606b}
+.onote .c,.pts .c{color:#f2495c;font-weight:700}
+.cgrp{margin-top:6px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.olive i{animation:none}}
 </style>
 </head>
@@ -300,7 +326,7 @@ const SC0=[
  init(s){s.deploys=[['12/14 16:10','2.13.4','ci-bot','クーポン画面の文言修正']]},
  tick(s){if(s.t===3){s.app.prev=s.app.ver;s.app.ver='2.14.0';s.app.bug=true;s.deploys.unshift([s.clock(),'2.14.0','ci-bot','クーポンの併用ルールを変更']);s.ev('デプロイ','ci-bot が 2.14.0 を本番に公開')}},
  ok(s){return !s.app.bug},
- cause:'14:03に公開された 2.14.0 に、クーポンを使わない注文でエラーになる不具合がありました。注文確定の約9%が500エラーになっていました。',
+ cause:'14:03に公開された 2.14.0 に、クーポンを使わない注文でエラーになる不具合がありました。注文確定の大半、全リクエストの約9%が500エラーになっていました。',
  ideal:['アラートの時刻とデプロイ履歴（deploys）を並べ、直前に変更があったことに気づく','logs web-01 でエラーの中身が新バージョンのコードから出ていることを確かめる','原因の修正を待たず、まず rollback で前のバージョンに戻してから開発チームに渡す'],
  learn:['障害の多くは変更の直後に起きる。まず「最近何が変わったか」を見る','一部の利用者だけに先に出すカナリアリリースなら、被害を小さく抑えられる'],
  hints:['エラーが出始めた時刻の直前に何が起きたでしょう。deploys を見てみましょう。','新しいバージョンが原因なら、まず rollback で戻すのが定石です。']},
@@ -354,13 +380,56 @@ const SC0=[
  cause:'198.51.100.0/24 からのボットが、商品検索APIに毎秒約2,300回アクセスしていました（スクレイピング）。検索は重い処理のため、WebだけでなくDBのCPUも上がりました。',
  ideal:['scale を急ぐ前に、logs lb でどこからのアクセスが増えたかを見る','特定のアドレス帯からの検索が大半だと突き止め、block 198.51.100.0/24 で遮断する（または ratelimit on）','Webを増やしてもDBが詰まるので解決せず、費用だけかかる'],
  learn:['アクセス急増が「本物のお客さん」か必ず確かめる。注文数が増えていないのが手がかり','WAFやレート制限を前もって入れておく'],
- hints:['アクセスは増えているのに注文数は増えていません。logs lb でアクセス元を見てみましょう。','198.51.100.0/24 からのアクセスが大半です。block 198.51.100.0/24 で遮断できます。']}
+ hints:['アクセスは増えているのに注文数は増えていません。logs lb でアクセス元を見てみましょう。','198.51.100.0/24 からのアクセスが大半です。block 198.51.100.0/24 で遮断できます。']},
+{id:'netintro',name:'ネットワーク当番の研修',lv:0,start:'10:00',par:0,tut:true,net:true,
+ page:'引き継ぎ研修：お客さん側と道のりの見方を覚える',
+ story:'ネットワーク担当の当番に入ります。サーバーの中だけでなく、お客さんのブラウザからこのサイトに届くまでの「道のり」と、その途中にあるルーターやファイアウォール、スイッチも受け持ちです。ガイドが新しい監視画面の見方を一つずつ教えます。障害は起きません。',
+ tutText:'ガイドに沿って、外形監視・RUM・APM・ネットワークパス・機器の画面とBGPのコマンドを、6つの手順で試します。数分で終わります。',
+ doneText:'お客さん側から見る道具と、道のりを調べる道具がそろいました。次は、ネットワークで起きる障害をガイド付きで解いてみましょう。',
+ rps:NORMAL(320),
+ init(s){},
+ ok(s){return true},
+ cause:'',ideal:[],learn:[],
+ hints:['ガイドの「次にやること」に沿って進めましょう。','迷ったら、ガイドのボタンを押してください。']},
+{id:'isp',name:'西日本だけ遅い',lv:2,start:'20:30',par:12,net:true,
+ page:'外形監視: 大阪拠点から購入フローが失敗しました',
+ story:'夜のピーク前です。サポート窓口に「サイトが開かない」「すごく遅い」という問い合わせが数件届きました。社内から試すと、ふつうに開けます。',
+ rps:NORMAL(380),
+ init(s){},
+ tick(s){if(s.t===2){s.net.ispA.loss=.22;s.net.ispA.lat=60;s.ev('観測','ISP-A の大阪の設備で通信が不安定になる')}},
+ ok(s){return s.net.prepend},
+ cause:'回線事業者 ISP-A の大阪の設備で障害が起き、そこを通る通信の約2割が失われていました（パケットロス）。西日本の利用者の多くは ISP-A から入ってくるため、大阪と福岡だけでページが遅くなったり、読み込みに失敗したりしていました。自社のサーバーと機器はすべて正常でした。',
+ ideal:['サーバーの数字が正常でも、RUMと外形監視で「お客さんからは失敗している」ことに気づく','RUMで遅い人が「ISP-A を通る人」に偏っていると見抜き、ネットワークパス分析でロスが始まる区間（ISP-A 大阪コア）を突き止める','自社では直せない場所なので、bgp prepend isp-a で入口を ISP-B に寄せて被害を止め、ISP-A に障害を連絡する'],
+ learn:['回線を2社と契約しておく（マルチホーム）と、片方の障害を経路の切り替えでしのげる','中からの監視だけでは、お客さん側の障害に気づけない。RUMと外形監視を組み合わせる','回線事業者の障害連絡先と、経路を切り替える手順書を前もって用意しておく'],
+ hints:['サーバーの数字は正常です。RUMで、遅いのはどの地域・どの回線事業者の人か見てみましょう。','ロスは ISP-A の中で起きています。bgp prepend isp-a で、入口を ISP-B に寄せられます。']},
+{id:'fw',name:'決済だけ失敗する',lv:2,start:'09:10',par:10,net:true,
+ page:'依存先エラー: 決済APIの呼び出しが失敗しています',
+ story:'平日の朝。今日はネットワークチームが、ファイアウォールの古いルールを整理する作業をしています。アプリのリリース予定はありません。',
+ rps:NORMAL(420),
+ init(s){},
+ tick(s){if(s.t===2){s.net.fw.block=true;s.net.fw.changes.unshift([s.clock(),'ルール整理：未使用と判断した許可ルール6件を削除（NET-482）','net-sato']);s.ev('変更','net-sato がファイアウォールのルールを整理')}},
+ ok(s){return !s.net.fw.block},
+ cause:'ファイアウォールのルール整理で、Webサーバーから決済APIへの通信を許可するルールが「未使用」と誤って判断され、削除されました。注文確定のたびに決済APIへの接続が10秒待って失敗し、注文がほぼ止まりました。',
+ ideal:['APMのトレースで、アプリでもDBでもなく、外部の決済APIの呼び出しで止まっていると見抜く','ネットワークパス分析で fw-01 の先に届いていないことを確かめ、fw log で拒否されている通信を見つける','fw changes で直前の変更に気づき、fw rollback で戻して被害を止める'],
+ learn:['ファイアウォールの変更も「変更」。アプリのリリースと同じく、障害の直前の変更をまず疑う','ルールを消す前に、実際にそのルールに当たっている通信がないかログで確かめる','外部サービスへの通信は、外形監視とAPMの依存先の監視で見張っておく'],
+ hints:['アプリやDBは速いのに、注文だけ失敗しています。APMで注文確定のトレースを見てみましょう。','fw changes に直前の変更があります。fw rollback で戻せます。']},
+{id:'link',name:'一部だけ遅い（CRCエラー）',lv:3,start:'15:20',par:12,net:true,
+ page:'API p95レイテンシが1秒を超えました',
+ story:'平日の午後。今日はリリースも設定変更もありません。昼にデータセンターで、隣のラックの機器を入れ替える作業があったと聞いています。',
+ rps:NORMAL(450),
+ init(s){},
+ tick(s){if(s.t===2){s.net.link.crc=true;s.ev('観測','core-sw-01 gi0/3 で通信エラーが出始める')}},
+ ok(s){return !linkBad(s)},
+ cause:'昼の作業のときに、web-02 とスイッチ core-sw-01 をつなぐケーブル（gi0/3）が傷んだとみられます。通信の一部が壊れて届き（CRCエラー）、そのたびに送り直しが起きて、web-02 に振り分けられたリクエストだけが1秒以上遅くなっていました。',
+ ideal:['APMのトレースで、遅いリクエストがどれも web-02 で、アプリより手前の通信待ちに時間を使っていると気づく','ネットワークパス分析と機器の画面で、lb-01 → web-02 の区間のロスと、core-sw-01 gi0/3 のCRCエラーを見つける','shutdown core-sw-01 gi0/3 で予備のポートに切り替え、ケーブルの交換を依頼する（サーバーの再起動や増設では直らない）'],
+ learn:['ポートのCRCエラーを監視して、ケーブルの傷みを障害になる前に見つける','大事なサーバーはケーブルを二重にしておく（冗長化）と、片方を止めて切り替えられる','近くで機器の作業があった後は、エラーが増えていないか確かめる'],
+ hints:['遅いのは全部ではなく一部です。APMのトレースで、遅いリクエストの共通点を探しましょう。','core-sw-01 の gi0/3 でCRCエラーが出ています。shutdown core-sw-01 gi0/3 で予備のポートに切り替えられます。']}
 ];
-const SC=['intro','deploy','sale','disk','leak','cert','db','bot'].map(id=>SC0.find(x=>x.id===id));
+const SC=['intro','deploy','sale','disk','leak','cert','db','bot','netintro','isp','fw','link'].map(id=>SC0.find(x=>x.id===id));
 
 const HELP=[
 ['alerts','いま鳴っているアラート'],['logs <host>','直近のログ（lb / web-01 / db-01 など）'],['deploys','デプロイ履歴'],['config','アプリの設定と変更履歴'],['curl','外から shop.example.com を試す'],['dig','DNSの答えを見る'],['cert','証明書の期限を見る'],['db slow','遅いクエリ'],
-['scale web <n>','Webサーバーを n 台にする（2〜6）'],['restart <host>','サービスを再起動'],['rollback','アプリを一つ前のバージョンに戻す'],['config log_level <info|debug>','ログの出力レベルを変える'],['logrotate <host>','古いログを圧縮して空きを作る'],['db index <table> <column>','インデックスを作る'],['cert renew','証明書を更新'],['reload lb','ロードバランサーの設定を読み直す'],['block <cidr>','アドレス帯からのアクセスを遮断'],['ratelimit on|off','1つのアドレスからの回数を制限'],['hint','ヒント（評価が少し下がります）'],['clear','画面を消す']];
+['scale web <n>','Webサーバーを n 台にする（2〜6）'],['restart <host>','サービスを再起動'],['rollback','アプリを一つ前のバージョンに戻す'],['config log_level <info|debug>','ログの出力レベルを変える'],['logrotate <host>','古いログを圧縮して空きを作る'],['db index <table> <column>','インデックスを作る'],['cert renew','証明書を更新'],['reload lb','ロードバランサーの設定を読み直す'],['block <cidr>','アドレス帯からのアクセスを遮断'],['ratelimit on|off','1つのアドレスからの回数を制限'],['show bgp','BGPの状態（どの回線から入ってくるか）'],['show interfaces','スイッチのポートとエラー数'],['mtr <拠点>','経路を1区間ずつ調べる（tokyo / osaka / fukuoka / singapore / pay / web-01 / web-02）'],['fw log','ファイアウォールが拒否した通信'],['fw changes','ファイアウォールの変更履歴'],['fw rules','ファイアウォールのルール一覧'],['fw rollback','直前のファイアウォール変更を取り消す'],['bgp prepend isp-a|off','ISP-A 側の経路を遠回りに見せ、入口を ISP-B に寄せる'],['shutdown <機器> <ポート>','ポートを止める（例: shutdown core-sw-01 gi0/3）'],['no shutdown <機器> <ポート>','止めたポートを戻す'],['hint','ヒント（評価が少し下がります）'],['clear','画面を消す']];
 
 /* ========== 訓練モード（ガイド） ========== */
 const D=(s,k,after)=>s.did.has(k)&&(after==null||s.did.get(k)>=after);
@@ -420,6 +489,40 @@ bot:[
  {g:'コンソールでアクセス元を調べる',cmd:'logs lb-01',ok:s=>D(s,'logs lb-01'),why:'198.51.100. で始まるアドレスから、1分に何万回も検索APIが呼ばれています。User-Agent の python-requests はプログラムからのアクセスで、ボットによるデータ集め（スクレイピング）と考えられます。198.51.100.0/24 は「198.51.100.0〜255 の256個のアドレス」という書き方です。'},
  {g:'そのアドレス帯を遮断する',cmd:'block 198.51.100.0/24',ok:s=>s.lb.block.includes('198.51.100.0/24')||s.lb.rl,why:'いい判断です。ロードバランサーの入口で断るので、WebにもDBにも届かなくなります。サーバーを増やしていたら、DBが詰まったままで費用だけかかるところでした。'},
  FINAL]
+,
+netintro:[
+ {g:'外形監視を見る',mon:'syn',ok:s=>D(s,'mon syn'),why:'外形監視（Webシナリオ監視）は、東京・大阪・シンガポールに置いたロボットが、1分ごとに本物のブラウザで「トップを開く→ログイン→検索→カートに入れる→注文」を実際に操作する監視です。サーバーの中の数字ではなく「お客さんと同じことができるか」を確かめるので、証明書切れや回線の不調のように、中からは見えない障害に気づけます。どの手順で止まったかが一目で分かるのも強みです。'},
+ {g:'RUM（実ユーザー監視）を見る',mon:'rum',ok:s=>D(s,'mon rum'),why:'RUM は、本物のお客さんのブラウザに小さな計測コードを入れて、実際の表示の速さを集める仕組みです。LCP は「ページの主な部分が表示されるまでの時間」で、2.5秒以内なら良好です。外形監視は決まった拠点からの「試験」、RUM は全国のお客さんの「実測」です。地域や回線事業者ごとに分けて見られるので、「西日本だけ遅い」といった偏りが分かります。'},
+ {g:'APMで注文確定の中身を見る',mon:'apm:checkout',ok:s=>D(s,'mon apm:checkout'),why:'APM（アプリケーション性能監視）は、1つのリクエストがアプリの中のどこで時間を使ったかを記録します。横棒の並びをトレース、1本1本をスパンと呼び、この仕組みを分散トレーシングと言います。注文確定では、アプリの処理、DBへの書き込み、外部の決済APIの呼び出しが順に並び、決済APIの約240msが一番長いのが分かります。遅いときや失敗するとき、どこで詰まったかを指させるのが強みです。'},
+ {g:'大阪からのネットワークパスを見る',mon:'net:osaka',ok:s=>D(s,'mon net:osaka'),why:'ネットワークパス分析は、お客さんの側からこのサイトまでの道のりを、ルーター1台ずつの区間（ホップ）に分けて、遅延とパケットロスを測ります。大阪の利用者は ISP-A という回線事業者を通り、大阪のコア→東京のコア→自社の入口ルーター rt-edge-01→ファイアウォール fw-01→ロードバランサーと進みます。どの区間からロスが始まるかで、問題が自社の中か外かを切り分けられます。'},
+ {g:'機器と回線の状態を見る',mon:'netdev',ok:s=>D(s,'mon netdev'),why:'ネットワーク機器のポートごとの状態は、SNMP という仕組みで1分ごとに集めています。自社は ISP-A と ISP-B の2社と契約していて（マルチホーム）、片方が止まっても、もう片方で通信を続けられます。core-sw-01 はサーバーをつなぐスイッチで、Webサーバーは2本のケーブルで二重につながり、片方は待機しています。CRCエラーは、ケーブルや差し込み口の傷みで壊れて届いた通信の数で、ふつうは0です。'},
+ {g:'コンソールでBGPの状態を見る',cmd:'show bgp',ok:s=>D(s,'show bgp'),why:'BGP は、インターネットで「このアドレスへはこの道で行ける」と事業者同士が伝え合う仕組みです。自社は ISP-A と ISP-B の両方に自社のアドレス帯を伝え（広告し）、外の利用者はそれぞれ短い方の道を選んで入ってきます。いまは西日本の利用者が主に ISP-A から入っています。片方の回線の調子が悪いときは、その回線に伝える道を「遠回り」に見せて（AS-PATHプリペンド）、もう片方に寄せられます。'},
+ {g:'研修はここまで',tip:'外形監視とRUMで「お客さんからどう見えるか」、APMで「アプリの中のどこで時間を使ったか」、ネットワークパスと機器の画面で「道のりのどこで詰まったか」を見る道具がそろいました。次は、ネットワークで起きる障害をガイド付きで解いてみましょう。',end:true,ok:()=>false}
+],
+isp:[
+ {g:'アラートが鳴るまで待機する',tip:'今は平常です。時間を再開して様子を見ましょう。',ok:s=>s.start!==null,why:'外形監視の失敗（大阪）が鳴りました。続いてRUMの「表示が遅い」も鳴り始めます。ところが、サーバーのCPUやエラー率は平和なままです。中の数字が正常で、お客さん側だけがおかしいときは、お店に届くまでの「道のり」を疑います。'},
+ {g:'RUMで、どの地域が遅いか見る',mon:'rum',ok:s=>D(s,'mon rum',s.start),why:'大阪と福岡だけLCPが4秒を超え、読み込みの失敗も出ています。東京・札幌・海外は普段どおりです。そして遅い2地域は、どちらも回線事業者が ISP-A です。地域ではなく「ISP-A を通る人」に偏っているのが手がかりです。'},
+ {g:'外形監視で、どこで止まるか見る',mon:'syn',ok:s=>D(s,'mon syn',s.start),why:'大阪の拠点だけ、最初の「トップを開く」で30秒待ってタイムアウトしています。東京とシンガポールは成功しています。サイトそのものは動いていて、大阪から届く途中に問題がありそうです。'},
+ {g:'大阪からのネットワークパスを見る',mon:'net:osaka',ok:s=>D(s,'mon net:osaka',s.start),why:'ロスは「ISP-A 大阪コア」から始まり、その先の区間にもずっと続いています。手前の区間は0%です。ロスが始まった最初の区間が問題の場所で、それは自社の外、ISP-A の設備の中です。自社の機器を再起動しても直りません。'},
+ {g:'BGPで、どの回線から入っているか見る',cmd:'show bgp',ok:s=>D(s,'show bgp',s.start),why:'西日本の利用者は ISP-A 経由で入ってきています。もう一方の ISP-B には問題がありません。ISP-A の修理を待つ間、西日本の利用者にも ISP-B から入ってもらえば、被害を止められます。'},
+ {g:'ISP-A への経路を遠回りに見せる',cmd:'bgp prepend isp-a',ok:s=>D(s,'bgp prepend isp-a'),why:'いい判断です。ISP-A に伝える道に自社の番号（AS番号）を3回並べて、わざと遠回りに見せました（AS-PATHプリペンド）。BGPは短い道を選ぶので、外の利用者は ISP-B から入るようになります。インターネット全体に伝わるまで約2分かかります。ISP-A には障害の連絡を入れておきましょう。'},
+ FINAL],
+fw:[
+ {g:'アラートが鳴るまで待機する',tip:'今は平常です。時間を再開して様子を見ましょう。',ok:s=>s.start!==null,why:'DependencyErrors（依存先のエラー）や、エラー率・応答時間のアラートが鳴りました。外形監視は全拠点で最後の「注文を確定」だけが失敗しています。サイトは開けて商品も見られるのに、買えない状態です。'},
+ {g:'APMで注文確定のトレースを見る',mon:'apm:checkout',ok:s=>D(s,'mon apm:checkout',s.start),why:'注文確定のトレースを見ると、アプリやDBは数十msで終わっているのに、外部の決済API（payment-gw）の呼び出しが10秒待ってタイムアウトしています。ほかのエンドポイントは正常です。アプリの外、決済APIまでの道のりか、決済API自体が怪しいです。'},
+ {g:'決済APIまでのネットワークパスを見る',mon:'net:pay',ok:s=>D(s,'mon net:pay',s.start),why:'web-01 から決済APIへの道のりは、fw-01（ファイアウォール）までは届き、その先が100%ロスです。決済会社の障害なら、もっと先で途切れるはずです。自社のファイアウォールで止められている疑いが濃くなりました。'},
+ {g:'ファイアウォールの拒否ログを見る',cmd:'fw log',ok:s=>D(s,'fw log',s.start),why:'web-01・web-02（10.0.1.11 と 10.0.1.12）から決済API 192.0.2.50 の443番への通信が、default-deny（どの許可ルールにも当たらなかったので拒否）で大量に落とされています。この通信を許可していたルールがなくなったようです。'},
+ {g:'ファイアウォールの変更履歴を見る',cmd:'fw changes',ok:s=>D(s,'fw changes',s.start),why:'09:12 にネットワークチームが「未使用と判断した許可ルール6件を削除」しています。エラーが出始めた時刻とぴったり重なります。決済API向けのルールが、使っていないと誤って判断されたのでしょう。'},
+ {g:'ファイアウォールの変更を取り消す',cmd:'fw rollback',ok:s=>!s.net.fw.block,why:'いい判断です。ファイアウォールは変更前の設定を残しているので、すぐ戻せます。アプリのロールバックと同じく、原因の調査より先に被害を止めます。ルールの整理は、実際の通信ログを確かめてからやり直してもらいましょう。'},
+ FINAL],
+link:[
+ {g:'アラートが鳴るまで待機する',tip:'今は平常です。時間を再開して様子を見ましょう。',ok:s=>s.start!==null,why:'アラートが鳴り始めました。応答が遅くなり、エラーも少し出ています。サーバーのCPUやメモリは平和です。遅いのは全部のリクエストでしょうか、それとも一部でしょうか。'},
+ {g:'APMで、遅いリクエストの共通点を探す',mon:'apm',ok:s=>D(s,'mon apm',s.start),why:'トレースの最初に「lb-01 → web-02 通信待ち（再送）」が1秒以上入っています。アプリの処理自体は速く、遅いトレースを処理したのはどれも web-02 です。web-01 が処理したリクエストは速いので、web-02 につながる道のりが怪しいです。'},
+ {g:'lb-01 から web-02 へのネットワークパスを見る',mon:'net:web02',ok:s=>D(s,'mon net:web02',s.start),why:'lb-01 から web-02 への区間で、約4%のパケットロスが出ています。web-01 への区間は0%です。ロスがあると、届かなかったデータを送り直す（再送）ので、そのぶん待たされます。web-02 の手前、スイッチのポートとケーブルのあたりが怪しいです。'},
+ {g:'機器・回線の画面でポートを見る',mon:'netdev',ok:s=>D(s,'mon netdev',s.start),why:'core-sw-01 の gi0/3（web-02 につながるポート）だけ、CRCエラーが1分に数百件出ています。CRCエラーは、届いたデータが途中で壊れていた印で、ケーブルの傷みや差し込み口の汚れでよく起きます。web-02 は gi0/5 にも予備のケーブルでつながっています（二重化）。'},
+ {g:'コンソールでポートのエラー数を確かめる',cmd:'show interfaces',ok:s=>D(s,'show interfaces',s.start),why:'gi0/3 のCRCエラーが増え続けています。ケーブルの交換は現地での作業が必要ですが、今すぐできるのは、傷んだ方のポートを止めて、予備の gi0/5 に切り替えることです。'},
+ {g:'傷んだポートを止めて予備に切り替える',cmd:'shutdown core-sw-01 gi0/3',ok:s=>!linkBad(s),why:'いい判断です。gi0/3 を止めたので、web-02 の通信は予備の gi0/5 に切り替わりました（フェイルオーバー）。二重化しておいたおかげで、サーバーを止めずに済みました。ケーブルの交換は、データセンターの作業員に頼みましょう。'},
+ FINAL]
 };
 const READ={
  status:'status の読み方：1行が1台です。CPU・MEM・DISK は使用率で、85%を超えたら要注意。LB列の OUT は振り分け先から外れている印です。',
@@ -434,7 +537,13 @@ const READ={
  cert:'cert の読み方：notAfter が証明書の期限です。',
  'db slow':'db slow の読み方：時間のかかっている問い合わせ（クエリ）の一覧で、上ほど重いものです。',
  'db conns':'db conns の読み方：DBへの同時接続数です。上限の200に達すると、新しい接続を断ります。',
- dig:'dig の読み方：名前（shop.example.com）がどのアドレスに向いているかを見ます。'
+ dig:'dig の読み方：名前（shop.example.com）がどのアドレスに向いているかを見ます。',
+ 'show bgp':'show bgp の読み方：Neighbor は隣の回線事業者、State が Established ならつながっています。AS-PATH は外の人から見た「道の長さ」で、短い方が選ばれます。',
+ 'show interfaces':'show interfaces の読み方：1行が1つのポートです。CRC は壊れて届いた通信の数で、ふつうは0。増え続けていたら、ケーブルや差し込み口の傷みを疑います。',
+ mtr:'mtr の読み方：上から順に、目的地までの区間（ホップ）です。Loss% がある行から増え、その先もずっと続いていたら、そこが問題の場所です。途中の1行だけが高いのは、その機器が返事を後回しにしているだけのことが多いです。',
+ 'fw log':'fw log の読み方：ファイアウォールが拒否した通信です。送信元 → 宛先:ポート と、当たったルールが並びます。default-deny は「どの許可ルールにも当たらなかった」という意味です。',
+ 'fw changes':'fw changes の読み方：ファイアウォールの設定を、誰がいつ変えたかの記録です。アプリのデプロイ履歴と同じく、障害の直前の変更をまず疑います。',
+ 'fw rules':'fw rules の読み方：上から順に当てはめ、最初に当たったルールで許可か拒否が決まります。最後の default-deny は、どれにも当たらない通信をすべて拒否する決まりです。'
 };
 const CON={
  intro:[['ロードバランサー','入口に立つ交通整理役。お客さんのアクセスを複数のWebサーバーに振り分け、調子の悪いサーバーは外します。'],['Webサーバー','アプリ（shop-api）が動き、画面や注文の処理をするサーバー。台数を増やすと同時にさばける量が増えます。'],['データベース','注文や商品の情報を保存する場所。ここが遅いと、Webを増やしても全体が遅くなります。'],['監視ツール','CPUやメモリ、エラー率などの数字をグラフで見張る道具。しきい値を超えた状態が続くとアラートで呼び出します。サーバーの状態はまずここで見ます。'],['コンソール','サーバーにコマンドを打つ画面。ログを読んだり、設定を変えたりと、中身を調べて手を打つときに使います。']],
@@ -444,6 +553,10 @@ const CON={
  leak:[['メモリリーク','使い終わったメモリを返さない不具合。時間とともに使用量が増え続けます。'],['OOM Killer','メモリが尽きたとき、OSがプログラムを強制終了して取り戻す仕組みです。'],['応急処置と恒久対策','再起動のように今の被害を止める手と、ロールバックのように原因を取り除く手。両方そろって解決です。']],
  cert:[['サーバー証明書','「このサイトは本物」とブラウザに示す身分証。期限があり、切れると誰も入れなくなります。'],['外形監視','お客さんと同じように外からサイトを開いて確かめる監視。中の数字が正常でも気づけます。']],
  db:[['p95レイテンシ','応答時間の目安。100回中95回はこの時間以内に返る、という値です。'],['インデックス','本の索引のように、目的の行へすぐたどり着くための仕組み。ないと全件を読むことになります。'],['Seq Scan','表を端から端まで全部読む検索方法。件数が多いと急に遅くなります。']],
+ netintro:[['外形監視（Webシナリオ監視）','決まった拠点のロボットが、本物のブラウザでログインや注文まで実際に操作して確かめる監視。どの手順で止まったかが分かります。'],['RUMとLCP','RUMは本物のお客さんのブラウザで測る監視。LCPは主な部分が表示されるまでの時間で、2.5秒以内が良好です。'],['APMと分散トレーシング','1つのリクエストが、アプリ・DB・外部APIのどこで時間を使ったかを横棒（スパン）で記録する仕組みです。'],['ネットワークパス分析','お客さんからサイトまでの道のりを区間（ホップ）ごとに測り、どこで遅れやロスが始まるかを見つけます。'],['マルチホーム','インターネットの回線を2社以上と契約しておくこと。片方が不調でも、もう片方で通信を続けられます。'],['BGP','事業者同士が「このアドレスへはこの道で行ける」と伝え合う仕組み。外の利用者は短い道を選んで入ってきます。']],
+ isp:[['パケットロス','通信の一部が途中で失われること。数%でも、送り直しが重なって表示がとても遅くなります。'],['AS-PATHプリペンド','ある回線に伝える道に自社の番号を何度も並べ、わざと遠回りに見せて、通信をもう一方の回線に寄せる技です。'],['回線事業者（ISP）','インターネットへの接続を提供する会社。その設備の中の障害は、自社では直せません。']],
+ fw:[['ファイアウォール','通信を、決めたルールに従って通すか止めるかを判断する門番です。'],['デフォルト拒否','どの許可ルールにも当たらない通信は、すべて止めるという決まり。安全ですが、ルールを消しすぎると必要な通信まで止まります。'],['変更管理','誰がいつ何を変えたかを記録し、問題があればすぐ戻せるようにしておくこと。']],
+ link:[['CRCエラー','届いたデータが途中で壊れていた印。ケーブルや差し込み口の傷みでよく起きます。'],['冗長化（二重化）','ケーブルや機器を2つ用意し、片方が壊れても動き続けられるようにしておくこと。'],['フェイルオーバー','使っている側が止まったとき、予備の側に自動で切り替わることです。']],
  bot:[['ボット／スクレイピング','プログラムが自動で大量にアクセスし、情報を集めること。注文は増えないのが特徴です。'],['アドレス帯（CIDR）','198.51.100.0/24 のような書き方で、まとまった範囲のIPアドレスを表します。/24 は256個です。'],['レート制限','1つのアドレスから受けるアクセス回数に上限を設けること。ボット対策の基本です。']]
 };
 function guideCheck(s){
@@ -468,7 +581,7 @@ function mkWeb(n){return {name:n,up:true,down:0,prov:0,cpu:30,mem:42,disk:41,fai
 function newSim(sc,train){
  const s={sc,train:!!(train||sc.tut),step:0,notes:[],did:new Map(),seen:new Set(),mp:false,t:0,speed:1,paused:false,webs:[mkWeb('web-01'),mkWeb('web-02')],
   db:{cpu:20,qms:4,conns:40,down:0},app:{ver:'2.13.4',prev:'2.13.3',log:'info',bug:false,leak:false,q:false},
-  lb:{block:[],rl:false,cert:'ok'},cert:null,atk:null,idx:{'orders.customer_id':true,'products.name':true},
+  lb:{block:[],rl:false,cert:'ok'},net:{ispA:{loss:0,lat:0},prepend:false,fw:{block:false,changes:[['12/10 18:00','定期の見直し（変更なし）','net-sato']]},link:{crc:false},port:{}},cert:null,atk:null,idx:{'orders.customer_id':true,'products.name':true},
   deploys:[['12/14 16:10','2.13.4','ci-bot','クーポン画面の文言修正']],cfg:[['12/08','log_level = info','admin']],
   pend:[],hist:{rps:[],p95:[],err:[],ord:[]},al:{},ev0:[],out:[],budget0:26,bad:0,lost:0,gain:0,cost:0,
   start:null,ack:null,firstCmd:null,fixAt:null,streak:0,pre:0,burst:0,seq:0,done:false,hints:0,harm:[],acts:[],cmds:0,m:{}};
@@ -476,7 +589,7 @@ function newSim(sc,train){
  function fmt(t){const [h,m]=sc.start.split(':').map(Number);const x=(h*60+m+t)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
  s.fmt=fmt;
  s.ev=(k,txt,cls)=>s.ev0.push({t:s.t,k,txt,cls:cls||''});
- s.pool=()=>s.webs.filter(w=>w.inPool&&w.up&&!w.prov);
+ s.pool=()=>s.webs.filter(w=>w.inPool&&w.up&&!w.prov&&webPort(s,w));
  sc.init(s);
  for(let i=0;i<12;i++){compute(s);pushHist(s,true)}
  s.webs.forEach(w=>{const x=s.hh[w.name];const n=x.disk.length;
@@ -522,22 +635,30 @@ function compute(s){
  let errDb=0;
  if(s.db.down>0)errDb=1;
  else if(dbcpu>=97){errDb=.35;s.db.conns=200}else s.db.conns=Math.round(clamp(30+inc*.03+dbcpu*1.2,10,199));
- const errBug=s.app.bug?.09:0;
- let err=1-(1-sat)*(1-errDisk)*(1-errDb)*(1-errBug)*(1-(s.burst||0));
- if(!n)err=1;
+ const N=s.net,errBug=s.app.bug?.09:0,errFw=N.fw.block?.12:0;
+ if(!portUp(s,'gi0/6'))errDb=1;
+ const lb2=linkBad(s),errLink=lb2&&n?.07/n:0;
+ let err=1-(1-sat)*(1-errDisk)*(1-errDb)*(1-errBug)*(1-errFw)*(1-errLink)*(1-(s.burst||0));
+ if(!n||!portUp(s,'gi0/1'))err=1;
  err=clamp(err,0,1);
  const maxMem=Math.max(0,...pool.map(w=>w.mem));
  let p95=85+Math.min(qms,3000)*1.6+(maxRaw>80?(Math.min(maxRaw,100)-80)*45:0)+(maxRaw>100?2400:0)+(maxMem>85?(maxMem-85)*55:0);
+ if(lb2)p95+=1300;
  if(!n)p95=0;
  p95*=rnd(.06);
+ const p95page=p95;
+ if(N.fw.block)p95=Math.max(p95,9600+Math.random()*500);
  const exp=sc.rps(t)*.3;
- let conv=1;if(p95>2000)conv=.55;else if(p95>1000)conv=.8;
- const ord=Math.max(0,served*.3*(1-err)*conv);
- s.m={legit,atk,inc,err,p95,ord,exp,certBad,n};
+ let conv=1;if(p95page>2000)conv=.55;else if(p95page>1000)conv=.8;
+ const rum=REG.map(([rn,sh,v0,rtt0])=>{const via=N.prepend?'b':v0,loss=via==='a'?N.ispA.loss:0,rtt=rtt0+(via==='a'?N.ispA.lat:0)+(N.prepend&&v0==='a'?8:0);return {n:rn,sh,via,rtt,loss,lcp:(900+rtt*16+p95page*.9+loss*16000)*rnd(.05),fail:certBad?1:Math.min(1,loss*1.6)}});
+ const uerr=certBad?0:rum.reduce((a,r)=>a+r.sh*r.fail,0),uord=rum.reduce((a,r)=>a+r.sh*Math.min(1,r.loss*3),0);
+ const ord=Math.max(0,served*.3*(1-err)*conv*(1-uord)*(N.fw.block?.03:1));
+ s.m={legit,atk,inc,err,p95,ord,exp,certBad,n,rum,uerr,errLink,p95page,inp:(110+p95page*.12)*rnd(.08)};
 }
 function pushHist(s,init){const h=s.hist,m=s.m;
  const hh=s.hh||(s.hh={});const ph=(k,o)=>{const x=hh[k]||(hh[k]={});for(const j in o){(x[j]||(x[j]=[])).push(o[j]);if(x[j].length>40)x[j].shift()}};
  s.webs.forEach(w=>ph(w.name,{cpu:w.up&&!w.prov?w.cpu:0,mem:w.up&&!w.prov?w.mem:0,disk:w.disk}));ph('db-01',{cpu:s.db.cpu,conns:s.db.down?0:s.db.conns});ph('lb-01',{cpu:8+m.inc*.004,rps:m.inc});ph('cache-01',{cpu:6+m.inc*.003});
+ if(m.rum){ph('rum',Object.fromEntries(m.rum.map(r=>[r.n,m.certBad?0:r.lcp])));ph('syn',Object.fromEntries(synth(s).map(x=>[x.loc,x.total])));const NP=netPaths(s);for(const k in NP)ph('path:'+k,{lat:NP[k].lat==null?0:NP[k].lat,loss:NP[k].loss});const ND=netDev(s);ph('net',{a:ND.aMb,b:ND.bMb,crc:(ND.rows.find(r=>r.p==='gi0/3')||{}).crc||0});ph('apm',Object.fromEntries(apm(s).map(e=>[e.id,e.p95])))}
 h.rps.push(m.inc);h.p95.push(m.p95);h.err.push(m.err*100);h.ord.push(m.ord);for(const k in h)if(h[k].length>40)h[k].shift()}
 
 function tick(s){
@@ -562,7 +683,7 @@ function tick(s){
  compute(s);pushHist(s);
  const m=s.m;
  // SLO & business
- const bad=Math.max(m.err,m.certBad?.97:0);
+ const bad=Math.max(m.err,m.certBad?.97:0,m.uerr||0);
  s.bad+=bad;
  s.lost+=Math.max(0,m.exp-m.ord);
  const extra=s.webs.length-2;s.cost+=Math.max(0,extra)*3;
@@ -570,7 +691,7 @@ function tick(s){
  if(sc.tut){guideCheck(s);return}
  const act=Object.values(s.al).filter(a=>a.on);
  if(s.start===null&&act.length)s.start=s.t;
- const healthy=m.err<.01&&m.p95<800&&m.ord>=m.exp*.85&&!act.length&&sc.ok(s);
+ const healthy=m.err<.01&&m.p95<800&&(m.uerr||0)<.01&&m.ord>=m.exp*.85&&!act.length&&sc.ok(s);
  if(s.start!==null){
   if(healthy){s.streak++;if(s.fixAt===null)s.fixAt=s.t}else{s.streak=0;s.fixAt=null}
   if(s.streak>=5){finish(s,true);return}
@@ -585,10 +706,14 @@ const RULES=[
  ['HighLatency','crit',s=>s.m.p95>1000?['api']:[],'p95レイテンシ 1秒超',2],
  ['DiskFilling','warn',s=>s.webs.filter(w=>w.disk>85).map(w=>w.name),'ディスク使用率 85%超',1],
  ['HighMemory','warn',s=>s.webs.filter(w=>w.up&&w.mem>90).map(w=>w.name),'メモリ使用率 90%超',1],
- ['HostDown','crit',s=>s.webs.filter(w=>!w.up||(!w.inPool&&!w.prov)).map(w=>w.name),'ロードバランサーから外れている',1],
+ ['HostDown','crit',s=>s.webs.filter(w=>!w.up||(!w.inPool&&!w.prov)||(!w.prov&&!webPort(s,w))).map(w=>w.name),'ロードバランサーから外れている',1],
  ['DBHighCPU','crit',s=>s.db.cpu>90?['db-01']:[],'DBのCPU使用率 90%超',2],
  ['OrdersDrop','crit',s=>s.m.ord<s.m.exp*.5?['shop']:[],'注文数がいつもの半分未満',3],
- ['SyntheticFail','crit',s=>s.m.certBad?['shop.example.com']:[],'外形監視: TLS接続に失敗',1],
+ ['SyntheticFail','crit',s=>{const X=synth(s),f=X.filter(x=>!x.ok).map(x=>x.loc);return f.length===X.length?['全拠点']:f},'外形監視: 購入フローが失敗',1],
+ ['RUMSlowRegion','crit',s=>{if(s.m.certBad||!s.m.rum)return [];const r=s.m.rum.filter(x=>x.lcp>4000).map(x=>x.n);return r.length===s.m.rum.length?['全地域']:r},'RUM: 表示（LCP）が4秒超',2],
+ ['PathLoss','warn',s=>{const NP=netPaths(s);return Object.keys(NP).filter(k=>NP[k].loss>2).map(k=>NP[k].label)},'ネットワーク: パケットロス 2%超',2],
+ ['IfErrors','warn',s=>s.net.link.crc&&portUp(s,'gi0/3')?['core-sw-01 gi0/3']:[],'ポート: CRCエラー 50件/分超',1],
+ ['DependencyErrors','crit',s=>s.net.fw.block?['payment-gw']:[],'依存先: 決済APIの呼び出しが失敗',1],
  ['CertExpiring','warn',s=>s.cert&&s.lb.cert!=='new'&&!s.m.certBad?['shop.example.com']:[],'証明書の期限まで1日未満',1]
 ];
 function evalAlerts(s,init){
@@ -716,7 +841,7 @@ function run0(s,line){
   if(n>curN){for(let i=curN+1;i<=n;i++){const w=mkWeb('web-0'+i);w.prov=3;w.inPool=false;w.mem=30;w.disk=20;W.push(w)}P('Webサーバーを '+(n-curN)+' 台追加しています（約3分）','g');s.ev('対処','Webサーバーを '+n+' 台に増やす指示','f')}
   else if(n<curN){W.splice(n);P('Webサーバーを '+n+' 台に減らしました','g');s.ev('対処','Webサーバーを '+n+' 台に減らす')}
   else P('すでに '+n+' 台です');
-  if(n>curN&&(s.sc.id==='db'||s.sc.id==='cert'||s.sc.id==='disk'||s.sc.id==='deploy'||s.sc.id==='leak'))s.harm.push('Webサーバーを増やしたが、今回の原因には効かず費用だけかかった');
+  if(n>curN&&['db','cert','disk','deploy','leak','isp','fw','link'].includes(s.sc.id))s.harm.push('Webサーバーを増やしたが、今回の原因には効かず費用だけかかった');
   break}
  case 'restart':{
   const h=hostOf(s,a[1]);if(!h){need();break}
@@ -770,6 +895,79 @@ function run0(s,line){
   else{P('LBの拒否リストに '+cidr+' を追加しました','g');s.harm.push('関係のないアドレス帯を遮断した（本物のお客さんを止めたおそれ）');s.ev('対処',cidr+' を遮断（効果なし）')}
   break}
  case 'ratelimit':{if(a[1]==='on'){s.lb.rl=true;s.acts.push([s.t,'ratelimit on']);s.ev('対処','LBでレート制限を有効化','f');P('1アドレスあたり毎秒20リクエストまでに制限しました','g')}else if(a[1]==='off'){s.lb.rl=false;P('レート制限を外しました')}else P('使い方: ratelimit on|off','w');break}
+ case 'show':{
+  const x=(a[1]||'').toLowerCase(),N=s.net;
+  if(x==='bgp'){const pp=s.pend.some(p=>p.bgp),D=netDev(s),tt=(D.aMb+D.bMb)||1;
+   P('rt-edge-01# show bgp summary','m');
+   P('Neighbor      AS              State        PfxRcd');
+   P('100.64.0.1    64500 (ISP-A)   Established  912,331');
+   P('100.64.1.1    64510 (ISP-B)   Established  912,118');
+   P('');P('自社のアドレス帯 203.0.113.0/24 の広告（外にどう伝えているか）:','m');
+   P('  ISP-A へ: AS-PATH '+(N.prepend?'65010 65010 65010（プリペンド 2回）':'65010'),N.prepend?'w':'');
+   P('  ISP-B へ: AS-PATH 65010');
+   if(pp)P('  （ISP-A へのプリペンドを設定済み。インターネット全体に伝わるのを待っています）','w');
+   P('');P('入ってくる通信の内訳（直近5分）:','m');
+   P('  ISP-A 経由 '+String(Math.round(D.aMb/tt*100)).padStart(3)+'%   '+(N.prepend?'（ほぼ全員が ISP-B に移った）':'主に大阪・福岡の利用者'));
+   P('  ISP-B 経由 '+String(Math.round(D.bMb/tt*100)).padStart(3)+'%   '+(N.prepend?'全国の利用者':'主に東京・札幌・海外の利用者'));
+   break}
+  if(x.startsWith('int')){const D=netDev(s);
+   P('core-sw-01# show interfaces counters errors（直近1分）','m');
+   P('Port    '+padJ('つながる先',18)+padJ('状態',16)+'  CRC');
+   D.rows.filter(r=>r.dev==='core-sw-01').forEach(r=>P(r.p.padEnd(8)+padJ(r.to,18)+padJ(r.down?'停止（管理者）':'稼働'+(r.act?'・'+r.act:''),16)+String(r.crc).padStart(5),r.crc>50?'e':r.down?'w':''));
+   P('rt-edge-01 te0/0/0（ISP-A）稼働  CRC 0   ／   te0/0/1（ISP-B）稼働  CRC 0');
+   P('web-01 は gi0/2（予備 gi0/4）、web-02 は gi0/3（予備 gi0/5）の2本で二重につながっています。使用中のポートを止めると、予備に切り替わります。','m');
+   break}
+  P('使い方: show bgp | show interfaces','w');break}
+ case 'bgp':{
+  const x=a.slice(1).join(' ').toLowerCase();
+  if(x==='prepend isp-a'){
+   if(s.net.prepend||s.pend.some(p=>p.bgp)){P('すでに設定済みです','w');break}
+   s.acts.push([s.t,'bgp prepend isp-a']);
+   P('rt-edge-01(config)# route-map TO-ISP-A permit 10 ／ set as-path prepend 65010 65010','m');
+   P('ISP-A への広告を遠回り（AS-PATH を3つ）にしました。インターネット全体に伝わるまで約2分かかります','g');
+   s.ev('対処','ISP-A への経路をプリペンドし、入口を ISP-B に寄せる','f');
+   s.pend.push({at:s.t+2,bgp:1,fn(){s.net.prepend=true;tout(s,'['+s.clock()+'] BGP: 経路の切り替えが伝わりました。外からの通信は ISP-B 経由になりました','g');s.ev('対処','入口が ISP-B に切り替わる','f')}});
+   if(s.sc.id!=='isp')s.harm.push('原因と関係のない経路の切り替えをした（全国の通信が片方の回線に寄った）');
+   break}
+  if(x==='prepend off'){const had=s.pend.some(p=>p.bgp);s.pend=s.pend.filter(p=>!p.bgp);if(!s.net.prepend&&!had){P('プリペンドは設定されていません','w');break}s.net.prepend=false;s.acts.push([s.t,'bgp prepend off']);P('ISP-A への広告を元に戻しました','g');s.ev('対処','ISP-A への経路を元に戻す');break}
+  P('使い方: bgp prepend isp-a | bgp prepend off','w');break}
+ case 'shutdown':case 'no':{
+  const neg=c==='no';if(neg&&(a[1]||'').toLowerCase()!=='shutdown'){P(c+': command not found（help で一覧）','e');break}
+  const b=neg?a.slice(2):a.slice(1);let dev=(b[0]||'').toLowerCase(),port=(b[1]||'').toLowerCase();if(dev.startsWith('gi')){port=dev;dev='core-sw-01'}
+  const pr=PORTS.find(x=>x[0]===port);
+  if(dev!=='core-sw-01'||!pr){P('使い方: '+(neg?'no ':'')+'shutdown core-sw-01 <ポート>   ポート: '+PORTS.map(x=>x[0]).join(', '),'w');break}
+  const N=s.net;
+  if(neg){if(N.port[port]!=='down'){P(port+' は止まっていません','w');break}delete N.port[port];s.acts.push([s.t,'no shutdown core-sw-01 '+port]);P('core-sw-01 '+port+' を再開しました','g');s.ev('対処','core-sw-01 '+port+' を再開');break}
+  if(N.port[port]==='down'){P(port+' はすでに止まっています','w');break}
+  N.port[port]='down';s.acts.push([s.t,'shutdown core-sw-01 '+port]);
+  P('core-sw-01(config)# interface '+port+' ／ shutdown','m');
+  if(port==='gi0/1'){P('lb-01 とのつながりが切れました。サイト全体に届かなくなります','e');s.harm.push('ロードバランサーのポートを止め、サイト全体が止まった');s.ev('対処','core-sw-01 '+port+'（lb-01）を停止（全面停止）','k');break}
+  if(port==='gi0/6'){P('db-01 とのつながりが切れました。注文が保存できなくなります','e');s.harm.push('データベースのポートを止め、注文が止まった');s.ev('対処','core-sw-01 '+port+'（db-01）を停止（全面停止）','k');break}
+  const wn=pr[1].slice(0,6),w=s.webs.find(x=>x.name===wn),np2=w?webPort(s,w):null;
+  if(w&&!np2){P(wn+' は2本とも止まり、ロードバランサーから外れました','e');s.harm.push(wn+' のポートを2本とも止め、1台分の処理が止まった');s.ev('対処','core-sw-01 '+port+' を停止（'+wn+' が孤立）','k');break}
+  P('ポート '+port+' を止めました。'+wn+' は '+np2+' で通信を続けています（二重化の切り替え）','g');
+  s.ev('対処','core-sw-01 '+port+' を停止、'+wn+' は '+np2+' に切り替え','f');
+  if(!(s.sc.id==='link'&&port==='gi0/3'))s.harm.push('関係のないポートを止めた');
+  break}
+ case 'fw':{
+  const x=(a[1]||'').toLowerCase(),N=s.net,T=s.clock();
+  if(x==='log'){P('fw-01# show log deny（直近1分）','m');
+   if(N.fw.block){P(T+' DENY tcp 10.0.1.11:51022 → 192.0.2.50:443  rule=default-deny','e');P(T+' DENY tcp 10.0.1.12:40418 → 192.0.2.50:443  rule=default-deny','e');P(T+' DENY tcp 10.0.1.11:51031 → 192.0.2.50:443  rule=default-deny','e');P('  （同じ宛先への拒否: 1分に約'+Math.round(s.m.legit*.12*60*.5).toLocaleString()+'件）','e')}
+   P(T+' DENY tcp 203.0.113.200:44120 → 203.0.113.10:22  rule=default-deny');P('  （外からのポートスキャンなど、ふだんから少しある拒否）','m');break}
+  if(x==='changes'){P('fw-01 の変更履歴（新しい順）','m');N.fw.changes.forEach(c2=>P('  '+c2[0].padEnd(12)+c2[1]+'  ('+c2[2]+')'));break}
+  if(x==='rules'){P('fw-01# show rules（内側 → 外側）','m');P(' #  動作  送信元          宛先                   ポート');P(' 1  許可  10.0.1.0/24     ntp.example.net        123');P(' 2  許可  10.0.1.0/24     mirror.example.net     443');if(!N.fw.block)P(' 3  許可  10.0.1.11-12     192.0.2.50（決済API）  443');P(' 9  拒否  any             any                    any  (default-deny)');if(N.fw.block)P('決済API（192.0.2.50）向けの許可ルールがありません','w');break}
+  if(x==='rollback'){
+   if(!N.fw.block){P('戻すべき変更はありません（最後の変更: '+N.fw.changes[0][0]+' '+N.fw.changes[0][1]+'）','w');break}
+   const last=N.fw.changes[0][0];N.fw.block=false;N.fw.changes.unshift([s.clock(),'ロールバック（'+last+' の変更を取り消し）','oncall']);s.acts.push([s.t,'fw rollback']);
+   P('fw-01: 直前の変更を取り消しました。削除された許可ルール6件が戻りました（反映済み）','g');s.ev('対処','ファイアウォールの変更を取り消す','f');break}
+  P('使い方: fw log | fw changes | fw rules | fw rollback','w');break}
+ case 'mtr':{
+  const k=mtrKey(a[1]),R=k&&netPaths(s)[k];
+  if(!R){P('使い方: mtr <tokyo|osaka|fukuoka|singapore|pay|web-01|web-02>','w');break}
+  P('$ mtr --report（'+R.label+'、20回ずつ送信）','m');
+  P(' #  '+padJ('区間（ホップ）',32)+' Loss%     Avg');
+  R.hops.forEach((x,i)=>P(String(i+1).padStart(2)+'. '+padJ(x.n,32)+(x.loss.toFixed(1)+'%').padStart(6)+'  '+(x.lat==null?'    ???':x.lat.toFixed(1).padStart(6)+'ms'),x.loss>=100?'e':x.loss>=1?'w':''));
+  break}
  default:P(c+': command not found（help で一覧）','e');
  }
 }
@@ -780,13 +978,17 @@ function cmdKey(s,a){
  if(c==='db'||c==='block'||c==='config'||c==='reload')return a.join(' ').toLowerCase().replace(/ lb-01$/,' lb');
  if(c==='cert'||c==='ratelimit')return c+(a[1]?' '+a[1]:'');
  if(c==='scale')return 'scale';
+ if(c==='shutdown'||(c==='no'&&(a[1]||'').toLowerCase()==='shutdown')){const b=c==='no'?a.slice(2):a.slice(1);let dev=(b[0]||'').toLowerCase(),p=(b[1]||'').toLowerCase();if(dev.startsWith('gi')){p=dev;dev='core-sw-01'}return (c==='no'?'no ':'')+'shutdown '+dev+' '+p}
+ if(c==='show'){const x=(a[1]||'').toLowerCase();return 'show '+(x.startsWith('int')?'interfaces':x)}
+ if(c==='fw'||c==='bgp')return a.join(' ').toLowerCase();
+ if(c==='mtr')return 'mtr '+(mtrKey(a[1])||'');
  return c;
 }
 function run(s,line){
  const before=s.step;run0(s,line);
  if(!s.train||s.done||!line.trim())return;
  const a=line.trim().split(/\s+/);const c=a[0].toLowerCase();
- const fam=(c==='db'&&a[1])?'db '+a[1]:(c==='cert'||c==='config')&&a[1]?c+' '+a[1]:c;
+ const fam=c==='show'?cmdKey(s,a):(['db','cert','config','fw'].includes(c)&&a[1])?c+' '+a[1].toLowerCase():c;
  const adv=guideCheck(s);
  if(!adv&&s.step===before&&READ[fam]&&!s.seen.has(fam))s.notes.push({g:'読み方',why:READ[fam],read:true});
  s.seen.add(fam);
@@ -835,12 +1037,13 @@ function home(){
  stop();view='home';
  const done=SC.filter(x=>cleared(x.id)).length;
  const first=!cleared('intro');
- const glossary=[];SC.forEach(x=>(CON[x.id]||[]).forEach(c=>glossary.push(c)));
- app.innerHTML='<section class="hero"><div class="in"><div><h2>今夜のオンコール当番は、あなたです</h2><p>ECサイト「shop.example.com」の運用担当として、リアルタイムに進む障害に対応します。監視ツールで状態を見て、コンソールでログを調べ、手を打つ。初めてなら、ガイドが一歩ずつ教える「訓練モード」から始めましょう。</p><button class="btn" id="goFirst" type="button">'+(first?'研修から始める':done<SC.length?'次のシナリオへ':'好きなシナリオを選ぶ')+'</button></div>'
+ const glossary=[],gseen=new Set();SC.forEach(x=>(CON[x.id]||[]).forEach(c=>{if(!gseen.has(c[0])){gseen.add(c[0]);glossary.push(c)}}));
+ const card=(x,k)=>{const r=rec[x.id],rt=rec[x.id+':t'];const tags=x.tut?(rt&&rt.ok?'<span class="tag t">研修済み</span>':'<span class="tag">まずはここから</span>'):(rt&&rt.ok?'<span class="tag t">訓練クリア</span>':'')+(r?'<span class="rank">本番 評価 '+r.rank+'</span><span class="tag">'+(r.ok?'復旧 '+r.mttr+'分':'時間切れ')+'</span>':'')+(!r&&!(rt&&rt.ok)?'<span class="tag">未プレイ</span>':'');return '<button class="sc" type="button" data-sc="'+x.id+'"><small>'+(k+1)+'. '+(x.tut?'入門':'難易度 '+'●'.repeat(x.lv)+'○'.repeat(3-x.lv))+' ・ 開始 '+x.start+'</small><b>'+esc(x.name)+'</b><small>'+esc(x.story.slice(0,58))+'…</small><div class="meta">'+tags+'</div></button>'};
+ const grp=(t,sub,list)=>'<div class="cgrp"><div class="h3">'+t+'</div><p class="sub">'+sub+'</p><div class="cards">'+list.map(card).join('')+'</div></div>';
+ app.innerHTML='<section class="hero"><div class="in"><div><h2>今夜のオンコール当番は、あなたです</h2><p>ECサイト「shop.example.com」の運用担当として、リアルタイムに進む障害に対応します。アプリ・サーバー編とネットワーク編があり、監視ツール（ダッシュボード・APM・RUM・外形監視・ネットワークパス）で状態を見て、コンソールで調べて手を打ちます。初めてなら、ガイドが一歩ずつ教える「訓練モード」から始めましょう。</p><button class="btn" id="goFirst" type="button">'+(first?'研修から始める':done<SC.length?'次のシナリオへ':'好きなシナリオを選ぶ')+'</button></div>'
  +'<div class="shot mono"><div class="l"><span class="dot c"></span>CRIT  HighErrorRate api  5xx 9.2%</div><div class="l"><span class="dot w"></span>WARN  HighCPU web-01  97%</div><div style="color:#6fd8b5;margin-top:10px">oncall@ops:~$ deploys</div><div>14:03  2.14.0  ci-bot  クーポンの併用ルールを変更</div><div style="color:#6fd8b5">oncall@ops:~$ rollback</div><div>2.14.0 → 2.13.4 に戻しています…</div></div></div></section>'
- +'<div class="wrap"><div class="h3">シナリオ</div><p class="sub">クリア '+done+' / '+SC.length+'。上から順に進むと、必要な知識が少しずつ身につきます。</p><div class="cards">'
- +SC.map((x,k)=>{const r=rec[x.id],rt=rec[x.id+':t'];const tags=x.tut?(rt&&rt.ok?'<span class="tag t">研修済み</span>':'<span class="tag">まずはここから</span>'):(rt&&rt.ok?'<span class="tag t">訓練クリア</span>':'')+(r?'<span class="rank">本番 評価 '+r.rank+'</span><span class="tag">'+(r.ok?'復旧 '+r.mttr+'分':'時間切れ')+'</span>':'')+(!r&&!(rt&&rt.ok)?'<span class="tag">未プレイ</span>':'');return '<button class="sc" type="button" data-sc="'+x.id+'"><small>'+(k+1)+'. '+(x.tut?'入門':'難易度 '+'●'.repeat(x.lv)+'○'.repeat(3-x.lv))+' ・ 開始 '+x.start+'</small><b>'+esc(x.name)+'</b><small>'+esc(x.story.slice(0,58))+'…</small><div class="meta">'+tags+'</div></button>'}).join('')
- +'</div><div class="h3">遊び方</div><div class="cards"><div class="page"><b>訓練モード</b><p class="sub">ガイドが次にやることと、その理由を教えます。区切りごとに時間が止まるので、慌てずに読めます。</p></div><div class="page"><b>本番モード</b><p class="sub">ガイドなし。時間は止まらず、復旧までの速さで評価が付きます。訓練でつかんだ手順を自力で試しましょう。</p></div><div class="page"><b>終わったら振り返り</b><p class="sub">失った注文、原因、ベテランならどう動いたかをまとめたポストモーテムが出ます。</p></div></div>'
+ +'<div class="wrap"><p class="sub" style="margin-top:18px">クリア '+done+' / '+SC.length+'。それぞれ上から順に進むと、必要な知識が少しずつ身につきます。</p>'+grp('アプリ・サーバー編','Webサーバー、データベース、アプリのリリースで起きる障害です。',SC.filter(x=>!x.net))+grp('ネットワーク編','回線、ファイアウォール、スイッチで起きる障害を、APM・RUM・外形監視・ネットワークパス分析で追います。',SC.filter(x=>x.net))
+ +'<div class="h3">遊び方</div><div class="cards"><div class="page"><b>訓練モード</b><p class="sub">ガイドが次にやることと、その理由を教えます。区切りごとに時間が止まるので、慌てずに読めます。</p></div><div class="page"><b>本番モード</b><p class="sub">ガイドなし。時間は止まらず、復旧までの速さで評価が付きます。訓練でつかんだ手順を自力で試しましょう。</p></div><div class="page"><b>終わったら振り返り</b><p class="sub">失った注文、原因、ベテランならどう動いたかをまとめたポストモーテムが出ます。</p></div></div>'
  +'<div class="h3">用語ノート</div><p class="sub">シナリオに出てくる言葉です。</p><div class="cons">'+glossary.map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('')+'</div>'
  +'<p class="sub" style="margin-top:22px">記録はこのブラウザにだけ残ります。登場する会社・アドレスは架空です。</p></div>';
  window.scrollTo(0,0);
@@ -854,14 +1057,14 @@ function brief(id){
  const modes=sc.tut?'<div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" type="button" id="goPlay" data-mode="train">研修を始める</button><button class="btn2" type="button" id="homeBtn2">戻る</button></div>'
   :'<div class="modes"><button class="mode'+(trained?'':' rec')+'" type="button" id="goPlay" data-mode="train"><b>訓練で始める</b><small>ガイド付き。区切りごとに時間が止まり、次の一手と理由を教えます。</small></button><button class="mode'+(trained?' rec':'')+'" type="button" id="goPlayReal" data-mode="real"><b>本番で始める</b><small>ガイドなし。時間は止まらず、復旧の速さで評価が付きます。</small></button></div><div style="margin-top:12px"><button class="btn2" type="button" id="homeBtn2">戻る</button></div>';
  app.innerHTML='<div class="wrap"><div class="brief"><div class="page"><div class="pager"'+(sc.tut?' style="background:var(--blue)"':'')+'><small>'+(sc.tut?'シフト開始':'呼び出し')+' ・ '+sc.start+' ・ shop.example.com</small><b>'+esc(sc.page)+'</b></div><h2 style="font-size:28px">'+esc(sc.name)+'</h2><p>'+esc(sc.story)+'</p>'
- +(sc.tut?'<h3>この研修でやること</h3><p style="margin:0">ガイドに沿って、監視ツールとコンソールの使い方を5つの手順で試します。数分で終わります。</p>':'<h3>あなたの役割</h3><p style="margin:0">オンコール当番として、サービスをできるだけ早く元に戻します。原因の修正は開発チームに渡せますが、止血はあなたの仕事です。</p><h3>復旧の条件</h3><p style="margin:0">アラートがすべて消え、エラー率とレイテンシが正常なまま5分続くこと。アラートが鳴ってから60分で時間切れです。</p>')
+ +(sc.tut?'<h3>この研修でやること</h3><p style="margin:0">'+esc(sc.tutText||'ガイドに沿って、監視ツールとコンソールの使い方を5つの手順で試します。数分で終わります。')+'</p>':'<h3>あなたの役割</h3><p style="margin:0">オンコール当番として、サービスをできるだけ早く元に戻します。原因の修正は開発チームに渡せますが、止血はあなたの仕事です。</p><h3>復旧の条件</h3><p style="margin:0">アラートがすべて消え、エラー率とレイテンシが正常なまま5分続くこと。アラートが鳴ってから60分で時間切れです。</p>')
  +modes+'</div>'
- +'<div class="page"><h3 style="margin-top:0">この回で出てくる言葉</h3><div class="cons">'+cons+'</div><h3>構成</h3><p class="sub" style="margin-top:0">利用者 → DNS → ロードバランサー lb-01 → Webサーバー web-01, web-02（アプリ shop-api）→ データベース db-01 ／ キャッシュ cache-01</p><h3>時間の進み方</h3><p class="sub" style="margin-top:0">本番は4秒で1分、訓練は6秒で1分。画面上の一時停止と倍速で変えられます。</p></div></div></div>';
+ +'<div class="page"><h3 style="margin-top:0">この回で出てくる言葉</h3><div class="cons">'+cons+'</div><h3>構成</h3><p class="sub" style="margin-top:0">'+(sc.net?'利用者 → 回線事業者 ISP-A ／ ISP-B（2社と契約）→ 入口ルーター rt-edge-01 → ファイアウォール fw-01 → スイッチ core-sw-01 → ロードバランサー lb-01 → Webサーバー web-01, web-02 → データベース db-01。注文時は外部の決済APIを呼び出します。':'利用者 → DNS → ロードバランサー lb-01 → Webサーバー web-01, web-02（アプリ shop-api）→ データベース db-01 ／ キャッシュ cache-01')+'</p><h3>時間の進み方</h3><p class="sub" style="margin-top:0">本番は4秒で1分、訓練は6秒で1分。画面上の一時停止と倍速で変えられます。</p></div></div></div>';
  window.scrollTo(0,0);
 }
 
 function play(){
- S=newSim(cur,mode==='train');view='play';sel='web-01';mentorKey='';monTab='svc';alOpen=null;
+ S=newSim(cur,mode==='train');view='play';sel='web-01';mentorKey='';monTab='svc';alOpen=null;apEp='checkout';np='osaka';netv='path';
  tout(S,'shop.example.com 運用コンソール。help でコマンド一覧。','m');
  tout(S,'['+S.clock()+'] '+(cur.tut?'シフト開始: ':'呼び出し: ')+cur.page,cur.tut?'g':'e');
  app.innerHTML='<div class="bar"><span class="clock" id="clk"></span><div class="kpi"><small>注文／分</small><b id="kOrd"></b></div><div class="kpi"><small>失った注文</small><b id="kLost"></b></div><div class="kpi"><small>エラー予算の残り</small><b id="kBud"></b></div><div class="kpi"><small>対応時間</small><b id="kTime"></b></div><div class="sp"><button type="button" data-sp="0" title="一時停止">||</button><button type="button" data-sp="1">1x</button><button type="button" data-sp="2">2x</button><button type="button" data-sp="3">4x</button></div></div>'
@@ -873,6 +1076,93 @@ function play(){
  S.speed=1;S.paused=!!S.train;S.mp=!!S.train;upd(true);startTimer();
  window.scrollTo(0,0);
 }
+
+/* ========== ネットワーク・利用者側のモデル ========== */
+const REG=[['東京',.4,'b',14],['大阪',.24,'a',18],['福岡',.14,'a',28],['札幌',.11,'b',24],['海外',.11,'b',88]];
+const PORTS=[['gi0/1','lb-01',''],['gi0/2','web-01','gi0/4'],['gi0/3','web-02','gi0/5'],['gi0/4','web-01（予備）',''],['gi0/5','web-02（予備）',''],['gi0/6','db-01','']];
+function portUp(s,p){return s.net.port[p]!=='down'}
+function webPort(s,w){if(w.name==='web-01')return portUp(s,'gi0/2')?'gi0/2':portUp(s,'gi0/4')?'gi0/4':null;if(w.name==='web-02')return portUp(s,'gi0/3')?'gi0/3':portUp(s,'gi0/5')?'gi0/5':null;return 'gi0/'+(6+parseInt(w.name.slice(-1),10))}
+function linkBad(s){const w=s.webs.find(x=>x.name==='web-02');return !!(s.net.link.crc&&w&&w.up&&!w.prov&&w.inPool&&webPort(s,w)==='gi0/3')}
+const EPS=[{id:'products',n:'GET /api/products',sh:.4,app:34,db:6,cache:2},{id:'search',n:'GET /api/search',sh:.17,app:58,db:24},{id:'cart',n:'GET /api/cart',sh:.18,app:28,db:5,cache:2},{id:'login',n:'POST /api/login',sh:.06,app:40,db:7},{id:'history',n:'GET /api/orders/history',sh:.07,app:24,db:8},{id:'checkout',n:'POST /api/checkout',sh:.12,app:78,db:14,pay:240}];
+function apm(s){
+ const m=s.m,N=s.net,pool=s.pool();
+ const wc=Math.max(0,...pool.map(w=>w.cpu)),wm=Math.max(0,...pool.map(w=>w.mem));
+ const appF=1+(wc>75?(wc-75)/6:0)+(wm>85?(wm-85)/4:0)+(pool.some(w=>w.raw>100)?6:0);
+ const dbF=s.db.down?1:1+Math.pow(s.db.cpu/100,4)*25;
+ const lb=linkBad(s),atk=s.atk&&!s.lb.block.includes(s.atk.cidr)&&!s.lb.rl;
+ const eb=clamp(m.err-(s.app.bug?.09:0)-(N.fw.block?.12:0),0,1);
+ return EPS.map(e=>{
+  const rps=m.legit*e.sh+(e.id==='search'?m.atk:0);
+  const db=s.db.down?0:e.db*dbF+(e.id==='history'&&s.app.q&&!s.idx['orders.customer_id']?s.db.qms:0)+(e.id==='search'&&atk?190:0);
+  const app=e.app*appF,pay=e.pay?(N.fw.block?10000:e.pay):0,cache=e.cache||0,net=lb?1300:0;
+  let err=eb;if(e.id==='checkout'){if(s.app.bug)err=Math.max(err,.75);if(N.fw.block)err=1}
+  if(s.db.down)err=1;
+  const p95=pay>=10000?10000:(app+db+cache+pay)*1.5+net;
+  return {id:e.id,n:e.n,rps,err:clamp(err,0,1),p95,span:{app,db,cache,pay,net},host:lb?'web-02':'web-01'};
+ });
+}
+function synth(s){
+ const m=s.m,E=apm(s),ep=id=>E.find(x=>x.id===id);
+ return [['東京','東京'],['大阪','大阪'],['シンガポール','海外']].map(([loc,reg])=>{
+  const r=(m.rum||[]).find(x=>x.n===reg)||{rtt:20,loss:0,lcp:1500};
+  const steps=[];let ok=true;
+  const add=(n,ms,fail,msg)=>{if(!ok){steps.push({n,ms:null,st:'skip'});return}if(fail){ok=false;steps.push({n,ms,st:'fail',msg})}else steps.push({n,ms,st:'ok'})};
+  const down=m.err>.25||!m.n;
+  if(m.certBad)add('トップを開く',150,true,'TLSエラー：証明書の期限切れ');
+  else if(r.loss>=.15)add('トップを開く',30000,true,'タイムアウト（30秒）：応答が途中で止まった');
+  else add('トップを開く',r.lcp,down,'HTTP 503');
+  add('ログイン',r.rtt*4+ep('login').p95,down,'HTTP 503');
+  add('商品を検索',r.rtt*4+ep('search').p95,down,'HTTP 503');
+  add('カートに入れる',r.rtt*4+ep('cart').p95,down,'HTTP 503');
+  const co=ep('checkout');
+  add('注文を確定（テスト決済）',r.rtt*4+co.p95,s.app.bug||s.net.fw.block||down,s.net.fw.block?'HTTP 504：決済APIの応答待ちでタイムアウト':s.app.bug?'HTTP 500：クーポンなしの注文でエラー':'HTTP 503');
+  const total=steps.reduce((a,x)=>a+(x.ms||0),0);
+  return {loc,steps,ok,total};
+ });
+}
+function netPaths(s){
+ const N=s.net,P={};
+ const user=(id,city,v0,intl)=>{
+  const via=N.prepend?'b':v0,isp=via==='a'?'ISP-A':'ISP-B',L=via==='a'?N.ispA.loss*100:0,ex=via==='a'?N.ispA.lat:0;
+  const h=[{n:city+'の計測拠点',d:'エージェント',lat:.4,loss:0}];
+  if(intl){h.push({n:'現地プロバイダ',d:'sg-gw.local-isp.example',lat:2,loss:0},{n:'国際回線（海底ケーブル）',d:'ix-sin-tyo.isp-b.example',lat:68,loss:0})}
+  else h.push({n:isp+' '+city+'（アクセス網）',d:'ae-1.'+({東京:'tyo',大阪:'osa',福岡:'fuk'}[city])+'-edge.'+isp.toLowerCase()+'.example',lat:city==='東京'?2:3,loss:0});
+  if(via==='a'&&city!=='東京')h.push({n:'ISP-A 大阪コア',d:'et-3.osa-core.isp-a.example',lat:6+ex,loss:L});
+  if(via==='b'&&v0==='a'&&!intl)h.push({n:'ISP-B 大阪コア',d:'et-1.osa-core.isp-b.example',lat:7,loss:0});
+  h.push({n:isp+' 東京コア',d:'et-0.tyo-core.'+isp.toLowerCase()+'.example',lat:0,loss:L});
+  h.push({n:'rt-edge-01（入口ルーター）',d:'自社データセンター',lat:0,loss:L},{n:'fw-01（ファイアウォール）',d:'自社',lat:0,loss:L},{n:'lb-01（ロードバランサー）',d:'shop.example.com:443',lat:0,loss:L});
+  const B0={東京:13,大阪:17,福岡:26,シンガポール:86}[city]+(N.prepend&&v0==='a'?8:0);const ci=h.findIndex(x=>x.n==='ISP-A 大阪コア');const n=h.length;
+  h.forEach((x,i)=>{x.lat=i===0?.4:B0*(.2+.8*i/(n-1))+(ci>=0&&i>=ci?ex:0)});
+  P[id]={label:city+' → shop',hops:h};
+ };
+ user('tokyo','東京','b');user('osaka','大阪','a');user('fukuoka','福岡','a');user('sg','シンガポール','b',true);
+ const fb=N.fw.block;
+ P.pay={label:'web-01 → 決済API',hops:[{n:'web-01',d:'10.0.1.11',lat:0,loss:0},{n:'core-sw-01（スイッチ）',d:'10.0.1.1',lat:.3,loss:0},{n:'fw-01（ファイアウォール）',d:'10.0.0.2',lat:.6,loss:0},{n:'rt-edge-01（出口ルーター）',d:'203.0.113.1',lat:fb?null:1.1,loss:fb?100:0},{n:'ISP-B 東京コア',d:'et-0.tyo-core.isp-b.example',lat:fb?null:2.4,loss:fb?100:0},{n:'決済API（pay.example-pay.net）',d:'192.0.2.50:443',lat:fb?null:8.6,loss:fb?100:0}],stop:fb?'fw-01（ファイアウォール）':null};
+ const w2=s.webs.find(x=>x.name==='web-02'),p2=w2?webPort(s,w2):null,l2=linkBad(s)?4.1:0;
+ P.web01={label:'lb-01 → web-01',hops:[{n:'lb-01',d:'10.0.1.5',lat:0,loss:0},{n:'core-sw-01 '+(webPort(s,s.webs[0])||'—'),d:'スイッチのポート',lat:.15,loss:0},{n:'web-01',d:'10.0.1.11',lat:.3,loss:0}]};
+ P.web02={label:'lb-01 → web-02',hops:[{n:'lb-01',d:'10.0.1.5',lat:0,loss:0},{n:'core-sw-01 '+(p2||'—'),d:'スイッチのポート',lat:.15,loss:0},{n:'web-02',d:'10.0.1.12',lat:l2?2.8:.3,loss:l2}]};
+ for(const k in P){const h=P[k].hops,last=h[h.length-1];P[k].lat=last.lat;P[k].loss=last.loss}
+ return P;
+}
+function netDev(s){
+ const m=s.m,N=s.net,via=r=>N.prepend?'b':r[2];
+ const tr=m.inc*.6;let a=0;REG.forEach(r=>{if(via(r)==='a')a+=r[1]});
+ const ports=PORTS.map(([p,to,sb])=>{
+  const st=N.port[p]==='down'?'停止（管理者）':'稼働';let act='';
+  if(to==='web-01'||to==='web-02'){const w=s.webs.find(x=>x.name===to);act=w&&webPort(s,w)===p?'使用中':'待機'}
+  if(to.includes('予備')){const w=s.webs.find(x=>x.name===to.slice(0,6));act=w&&webPort(s,w)===p?'使用中':'待機'}
+  if(to==='lb-01'||to==='db-01')act='使用中';
+  const crc=p==='gi0/3'&&N.link.crc&&N.port[p]!=='down'?Math.round(320+Math.random()*90):0;
+  let util=0;if(act==='使用中'){if(to==='lb-01')util=tr/10;else if(to.startsWith('db'))util=tr/40;else{const n=s.pool().length||1;util=tr/n/10}}
+  return {dev:'core-sw-01',p,to,st,act,crc,util:clamp(util,0,100),down:N.port[p]==='down'};
+ });
+ const up=[{dev:'rt-edge-01',p:'te0/0/0',to:'ISP-A（上り回線）',st:'稼働',act:'使用中',crc:0,util:clamp(tr*a/10,0,100)},{dev:'rt-edge-01',p:'te0/0/1',to:'ISP-B（上り回線）',st:'稼働',act:'使用中',crc:0,util:clamp(tr*(1-a)/10,0,100)},{dev:'fw-01',p:'outside',to:'rt-edge-01',st:'稼働',act:'使用中',crc:0,util:clamp(tr/10,0,100)},{dev:'fw-01',p:'inside',to:'core-sw-01',st:'稼働',act:'使用中',crc:0,util:clamp(tr/10,0,100)}];
+ return {rows:up.concat(ports),aMb:tr*a,bMb:tr*(1-a),deny:N.fw.block?Math.round(m.legit*.12*60*.5):3};
+}
+
+const padJ=(t,n)=>{t=String(t);let w=0;for(const ch of t)w+=ch.charCodeAt(0)>255?2:1;return t+' '.repeat(Math.max(1,n-w))};
+const MTR={tokyo:'tokyo',osaka:'osaka',fukuoka:'fukuoka',singapore:'sg',sg:'sg',pay:'pay','web-01':'web01','web-02':'web02',web01:'web01',web02:'web02'};
+function mtrKey(x){return MTR[(x||'').toLowerCase()]||null}
 
 // ---- 監視ツール（Grafana / Datadog 風） ----
 const OC={g:'#73bf69',y:'#fade2a',o:'#ff9830',r:'#f2495c',b:'#5794f2',p:'#b877d9',t:'#4ec9b0',k:'#8e93a0'};
@@ -912,19 +1202,23 @@ function hcol(v){return 'hsl('+Math.round(130-clamp((v-30)/62,0,1)*130)+' 58% 38
 
 let monTab='svc',alOpen=null,hm='cpu';
 const MLAB={cpu:'CPU',mem:'メモリ',disk:'ディスク'},MTH={cpu:[70,85],mem:[80,90],disk:[80,85]};
-const TABS=[['svc','サービス概要'],['hosts','ホスト一覧'],['host','ホスト詳細']];
-const AHELP={HighCPU:'CPU使用率が85%を超えた状態が3分続いています。処理が追いつかず、遅れやエラーの前ぶれです。',HighErrorRate:'5xxエラー（サーバー側の失敗）が全体の2%を超えています。お客さんの画面にエラーが出ています。',HighLatency:'応答時間（p95）が1秒を超えています。100回に5回以上は1秒以上待たされています。',DiskFilling:'ディスク使用率が85%を超えました。100%になると書き込めず、アプリが壊れます。',HighMemory:'メモリ使用率が90%を超えました。尽きるとOSがアプリを強制終了します。',HostDown:'このサーバーがロードバランサーの振り分け先から外れています。',DBHighCPU:'データベースのCPU使用率が90%を超えています。全体が遅くなる原因になります。',OrdersDrop:'注文数がいつもの半分を下回っています。お客さんが買えていません。',SyntheticFail:'外から自動でサイトを開く監視（外形監視）が失敗しています。お客さんもサイトに入れていない可能性が高いです。',CertExpiring:'サイトの証明書（身分証）の期限が1日を切っています。切れるとブラウザが警告を出し、お客さんが入れなくなります。'};
+const TABS=[['svc','サービス概要'],['hosts','ホスト一覧'],['host','ホスト詳細'],['apm','APM'],['rum','RUM'],['syn','外形監視'],['net','ネットワーク']];
+function monTabOf(v){if(!v||v.startsWith('alert:'))return '';if(v==='hosts')return 'hosts';if(v==='apm'||v.startsWith('apm:'))return 'apm';if(v==='rum'||v==='syn')return v;if(v==='net'||v==='netdev'||v.startsWith('net:'))return 'net';return 'host'}
+function openMon(v){const t=monTabOf(v);if(!t){alOpen=v.slice(6);return}monTab=t;if(t==='host')sel=v;if(v.startsWith('apm:'))apEp=v.slice(4);if(v==='netdev')netv='dev';else if(t==='net'){netv='path';if(v.startsWith('net:'))np=v.slice(4)}}
+function monLabel(v){if(v==='hosts')return 'ホスト一覧';if(v.startsWith('alert:'))return 'アラート '+v.slice(6);if(v.startsWith('apm:')){const e=EPS.find(x=>x.id===v.slice(4));return 'APM（'+(e?e.n:v.slice(4))+'）'}if(v==='apm')return 'APM';if(v==='rum')return 'RUM';if(v==='syn')return '外形監視';if(v==='netdev')return 'ネットワーク（機器・回線）';if(v.startsWith('net:')){const p=PATHS.find(x=>x[0]===v.slice(4));return 'ネットワークパス（'+(p?p[1]:v.slice(4))+'）'}return v+' の詳細'}
+const AHELP={HighCPU:'CPU使用率が85%を超えた状態が3分続いています。処理が追いつかず、遅れやエラーの前ぶれです。',HighErrorRate:'5xxエラー（サーバー側の失敗）が全体の2%を超えています。お客さんの画面にエラーが出ています。',HighLatency:'応答時間（p95）が1秒を超えています。100回に5回以上は1秒以上待たされています。',DiskFilling:'ディスク使用率が85%を超えました。100%になると書き込めず、アプリが壊れます。',HighMemory:'メモリ使用率が90%を超えました。尽きるとOSがアプリを強制終了します。',HostDown:'このサーバーがロードバランサーの振り分け先から外れています。',DBHighCPU:'データベースのCPU使用率が90%を超えています。全体が遅くなる原因になります。',OrdersDrop:'注文数がいつもの半分を下回っています。お客さんが買えていません。',SyntheticFail:'外から自動で購入フローを試す監視（外形監視）が失敗しています。お客さんも同じところで失敗している可能性が高いです。どの手順で止まったかは「外形監視」タブで見られます。',RUMSlowRegion:'本物のお客さんのブラウザで測った表示時間（LCP）が4秒を超えています。どの地域・どの回線事業者の人が遅いかは「RUM」タブで見られます。',PathLoss:'ネットワークの道のりの途中で、通信の2%以上が失われています（パケットロス）。どの区間から始まっているかは「ネットワーク」タブのパス分析で見られます。',IfErrors:'スイッチのポートで、壊れて届いた通信（CRCエラー）が1分に50件を超えています。ケーブルや差し込み口の傷みが疑われます。',DependencyErrors:'アプリが呼び出している外部の決済APIへの呼び出しが失敗しています。どこで止まっているかは「APM」のトレースで見られます。',CertExpiring:'サイトの証明書（身分証）の期限が1日を切っています。切れるとブラウザが警告を出し、お客さんが入れなくなります。'};
 const HOSTS=s=>['lb-01',...s.webs.map(w=>w.name),'db-01','cache-01'];
 function hostRows(s){
  const m=s.m,r=[];
  r.push({id:'lb-01',role:'ロードバランサー',st:m.certBad?'証明書切れ':'稼働中',bad:m.certBad,cpu:8+m.inc*.004,mem:31,disk:38,lb:'—',ct:[70,85]});
- s.webs.forEach(w=>{const off=!!(w.prov||!w.up);r.push({id:w.name,role:'Webサーバー',st:w.prov?'準備中':!w.up?'再起動中':w.disk>=100?'異常':'稼働中',bad:!w.prov&&(!w.up||w.disk>=100),na:off,cpu:off?null:w.cpu,mem:off?null:w.mem,disk:w.disk,lb:w.prov?'—':w.inPool?'振り分け中':'除外',lbBad:!w.prov&&!w.inPool,ct:[70,85]})});
+ s.webs.forEach(w=>{const off=!!(w.prov||!w.up);const wp=webPort(s,w);r.push({id:w.name,role:'Webサーバー',st:w.prov?'準備中':!w.up?'再起動中':w.disk>=100?'異常':!wp?'通信できない':'稼働中',bad:!w.prov&&(!w.up||w.disk>=100||!wp),na:off,cpu:off?null:w.cpu,mem:off?null:w.mem,disk:w.disk,lb:w.prov?'—':wp&&w.inPool?'振り分け中':'除外',lbBad:!w.prov&&(!w.inPool||!wp),ct:[70,85]})});
  r.push({id:'db-01',role:'データベース',st:s.db.down?'再起動中':'稼働中',bad:s.db.down,na:s.db.down,cpu:s.db.down?null:s.db.cpu,mem:64,disk:57,lb:'—',ct:[70,90]});
  r.push({id:'cache-01',role:'キャッシュ',st:'稼働中',cpu:6+m.inc*.003,mem:48,disk:22,lb:'—',ct:[70,85]});
  return r;
 }
 function monBody(s,nm){
  const m=s.m,H=s.hist;
+ if(monTab==='apm')return monApm(s,nm);if(monTab==='rum')return monRum(s);if(monTab==='syn')return monSyn(s);if(monTab==='net')return monNet(s,nm);
  if(monTab==='svc'){
   const er=m.err*100,p=m.p95;
   return '<div class="dash"><div class="stats">'
@@ -937,7 +1231,7 @@ function monBody(s,nm){
    +tsc(s,[{n:'5xx エラー率',c:OC.r,d:H.err}],{t:'5xx エラー率',f:fpc,th:[{v:2,c:OC.r,l:'警告 2%'}]})
    +tsc(s,[{n:'p95',c:OC.y,d:H.p95}],{t:'p95 レイテンシ',f:fms,th:[{v:1000,c:OC.r,l:'警告 1s'}]})
    +tsc(s,[{n:'注文／分',c:OC.g,d:H.ord}],{t:'注文／分',th:[{v:m.exp*.5,c:OC.o,l:'いつもの半分'}]})
-   +'</div><p class="onote">サーバーごとの状態は「ホスト一覧」「ホスト詳細」で見られます。</p></div>';
+   +'</div><p class="onote">サーバーごとの状態は「ホスト一覧」「ホスト詳細」、アプリの中は「APM」、お客さんからの見え方は「RUM」「外形監視」、道のりは「ネットワーク」で見られます。</p></div>';
  }
  if(monTab==='hosts'){
   const rows=hostRows(s),th=MTH[hm];
@@ -982,6 +1276,80 @@ function monBody(s,nm){
  b+='<div class="stats">'+stp('CPU',Math.round(6+m.inc*.003)+'%',SBG.g,x.cpu,100)+stp('ヒット率','96%',SBG.g)+'</div><div class="pns">'+tsc(s,[{n:'CPU',c:OC.g,d:x.cpu}],{t:'CPU使用率',max:100,f:v=>Math.round(v)+'%'})+'</div>';
  return '<div class="dash">'+b+'</div>';
 }
+// ---- 監視ツール：APM / RUM / 外形監視 / ネットワーク ----
+let apEp='checkout',np='osaka',netv='path';
+const PATHS=[['tokyo','東京'],['osaka','大阪'],['fukuoka','福岡'],['sg','シンガポール'],['pay','web-01 → 決済API'],['web01','lb-01 → web-01'],['web02','lb-01 → web-02']];
+const fsec=v=>v>=1000?(v/1000).toFixed(1)+'s':Math.round(v)+'ms';
+function lossCls(l){return l>=100?'c':l>=1?'w':''}
+function monApm(s,nm){
+ const E=apm(s),m=s.m;const cur=E.find(e=>e.id===apEp)||E[0];
+ const tot=E.reduce((a,e)=>a+e.rps,0),terr=E.reduce((a,e)=>a+e.rps*e.err,0)/Math.max(1,tot);
+ const want=nm&&nm.startsWith('apm:')?nm.slice(4):'';
+ let b='<div class="stats">'+stp('スループット',Math.round(tot*60).toLocaleString()+'/分',SBG.b,s.hist.rps)+stp('エラー率',(terr*100).toFixed(1)+'%',terr>=.02?SBG.r:terr>=.01?SBG.o:SBG.g,s.hist.err)+stp('p95',fsec(m.p95),m.p95>=1000?SBG.r:m.p95>=600?SBG.o:SBG.g,s.hist.p95)+'</div>';
+ b+='<div class="pn"><div class="pt">サービス shop-api のエンドポイント<span class="pts">行をタップするとトレースが出ます</span></div><div class="scroll"><table class="otb"><thead><tr><th>エンドポイント</th><th>リクエスト/分</th><th>エラー</th><th>p95</th></tr></thead><tbody>'
+  +E.map(e=>'<tr class="'+(e.id===cur.id?'on':'')+'"><td><button type="button" class="'+(want===e.id&&cur.id!==e.id?'next':'')+'" data-ep="'+e.id+'">'+e.n+'</button></td><td>'+Math.round(e.rps*60).toLocaleString()+'</td><td><span class="'+(e.err>=.05?'c':e.err>=.01?'w':'')+'">'+(e.err*100).toFixed(1)+'%</span></td><td><span class="'+(e.p95>=1000?'c':e.p95>=500?'w':'')+'">'+fsec(e.p95)+'</span></td></tr>').join('')+'</tbody></table></div></div>';
+ // トレース（ウォーターフォール）
+ const sp=cur.span,err=cur.err>=.5;const rows=[];let t0=0;
+ if(sp.net)rows.push({n:'lb-01 → '+cur.host+' 通信待ち（再送）',svc:'network',st:0,d:sp.net,bad:true});
+ t0=sp.net;const app0=t0+2;
+ const total=sp.net+sp.app+sp.db+sp.cache+sp.pay+4;
+ rows.unshift({n:'nginx '+cur.n,svc:'lb-01',st:0,d:total,bad:err});
+ rows.push({n:'shop-api '+cur.n,svc:cur.host,st:app0,d:total-app0-1,bad:err});
+ let c=app0+sp.app*.3;
+ if(sp.cache){rows.push({n:'cache GET',svc:'cache-01',st:c,d:sp.cache,bad:false});c+=sp.cache+1}
+ if(sp.db||s.db.down){rows.push({n:cur.id==='history'?'SELECT orders WHERE customer_id = ?':cur.id==='search'?'SELECT products WHERE name ILIKE ?':cur.id==='checkout'?'INSERT INTO orders …':'SELECT …',svc:'db-01',st:c,d:Math.max(1,sp.db),bad:s.db.down});c+=sp.db+1}
+ if(sp.pay)rows.push({n:'POST https://pay.example-pay.net/v1/charges',svc:'payment-gw（外部）',st:c,d:sp.pay,bad:s.net.fw.block,msg:s.net.fw.block?'connect ETIMEDOUT 192.0.2.50:443':''});
+ const W=Math.max(total,1);
+ b+='<div class="pn"><div class="pt">トレース（サンプル）：'+cur.n+'<span class="pts">処理したサーバー '+cur.host+' ・ 合計 '+fsec(total)+(err?' ・ <span class="c">エラー</span>':'')+'</span></div><div class="wf">'
+  +rows.map(r=>'<div class="wr"><span class="wn"><b>'+esc(r.svc)+'</b>'+esc(r.n)+(r.msg?'<em>'+esc(r.msg)+'</em>':'')+'</span><span class="wb"><i style="left:'+(r.st/W*100).toFixed(1)+'%;width:'+Math.max(.8,r.d/W*100).toFixed(1)+'%" class="'+(r.bad?'bad':r.svc==='db-01'?'db':r.svc.startsWith('payment')?'ext':r.svc==='network'?'net':'')+'"></i></span><span class="wt">'+fsec(r.d)+'</span></div>').join('')+'</div></div>';
+ const dep=[['db-01（PostgreSQL）',s.db.down?0:EPS.reduce((a,e)=>a+e.db,0)/EPS.length*(1+Math.pow(s.db.cpu/100,4)*25),s.db.down?1:0],['cache-01',1.4,0],['payment-gw（外部の決済API）',s.net.fw.block?10000:240,s.net.fw.block?1:0]];
+ b+='<div class="pn"><div class="pt">依存先（このアプリが呼び出している先）</div><div class="scroll"><table class="otb"><thead><tr><th>呼び出し先</th><th>平均時間</th><th>エラー</th></tr></thead><tbody>'+dep.map(d=>'<tr><td>'+d[0]+'</td><td><span class="'+(d[1]>=1000?'c':'')+'">'+fsec(d[1])+'</span></td><td><span class="'+(d[2]?'c':'')+'">'+(d[2]*100).toFixed(0)+'%</span></td></tr>').join('')+'</tbody></table></div></div>';
+ const hh=s.hh.apm||{};
+ b+=tsc(s,EPS.map((e,i)=>({n:e.n.replace(/^(GET|POST) \/api\//,''),c:SER[i%SER.length],d:hh[e.id]||[]})),{t:'エンドポイント別 p95',f:fsec,area:false});
+ return '<div class="dash">'+b+'</div>';
+}
+function monRum(s){
+ const m=s.m,R=m.rum||[];const ok=!m.certBad;
+ const lcp=R.reduce((a,r)=>a+r.sh*r.lcp,0),fail=m.uerr||0;
+ let b='<div class="stats">'+stp('ページ表示/分',ok?Math.round(m.legit*.35*60*(1-fail)).toLocaleString():'—',SBG.b)+stp('LCP p75（全体）',ok?fsec(lcp):'—',!ok?SBG.k:lcp>=4000?SBG.r:lcp>=2500?SBG.o:SBG.g,null)+stp('INP p75',ok?Math.round(m.inp)+'ms':'—',!ok?SBG.k:m.inp>=500?SBG.r:m.inp>=200?SBG.o:SBG.g)+stp('読み込みの失敗',ok?(fail*100).toFixed(1)+'%':'—',!ok?SBG.k:fail>=.02?SBG.r:fail>=.005?SBG.o:SBG.g)+'</div>';
+ if(!ok)b+='<p class="onote">サイトに入れないため、お客さんのブラウザから計測データが届いていません。</p>';
+ b+='<div class="pn"><div class="pt">地域別（本物のお客さんのブラウザから）<span class="pts">LCP：主な部分が表示されるまで。2.5秒以内が良好</span></div><div class="scroll"><table class="otb"><thead><tr><th>地域</th><th>割合</th><th>回線事業者</th><th>LCP p75</th><th>読み込み失敗</th></tr></thead><tbody>'
+  +R.map(r=>'<tr><td>'+r.n+'</td><td>'+Math.round(r.sh*100)+'%</td><td>'+(r.n==='海外'?'海外の各社':(s.net.prepend?'ISP-B':r.via==='a'?'ISP-A':'ISP-B'))+'</td><td><span class="'+(!ok?'':r.lcp>=4000?'c':r.lcp>=2500?'w':'')+'">'+(ok?fsec(r.lcp):'—')+'</span></td><td><span class="'+(r.fail>=.02?'c':'')+'">'+(ok?(r.fail*100).toFixed(1)+'%':'—')+'</span></td></tr>').join('')+'</tbody></table></div></div>';
+ const hh=s.hh.rum||{};
+ b+=tsc(s,REG.map((r,i)=>({n:r[0],c:SER[i%SER.length],d:hh[r[0]]||[]})),{t:'地域別 LCP p75',f:fsec,th:[{v:4000,c:OC.r,l:'遅い 4s'},{v:2500,c:OC.o,l:'良好 2.5s'}],area:false});
+ return '<div class="dash">'+b+'</div>';
+}
+function monSyn(s){
+ const X=synth(s);const hh=s.hh.syn||{};
+ let b='<div class="stats">'+X.map(x=>stp(x.loc,x.ok?'成功':'失敗',x.ok?SBG.g:SBG.r,null,0,x.ok?'合計 '+fsec(x.total):'手順'+(x.steps.findIndex(y=>y.st==='fail')+1)+'で止まった')).join('')+'</div>';
+ b+='<div class="pn"><div class="pt">Webシナリオ「購入フロー」<span class="pts">1分ごと・ブラウザで実際に操作</span></div><div class="scroll"><table class="otb syn"><thead><tr><th>手順</th>'+X.map(x=>'<th>'+x.loc+'</th>').join('')+'</tr></thead><tbody>'
+  +X[0].steps.map((st,i)=>'<tr><td>'+(i+1)+'. '+st.n+'</td>'+X.map(x=>{const y=x.steps[i];return '<td>'+(y.st==='ok'?'<span class="pill '+(y.ms>3000?'mute':'ok')+'">'+fsec(y.ms)+'</span>':y.st==='fail'?'<span class="pill bad">失敗</span>':'<span class="skip">—</span>')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div>'
+  +X.filter(x=>!x.ok).map(x=>{const f=x.steps.find(y=>y.st==='fail');return '<p class="onote"><span class="c">'+x.loc+'</span>：手順「'+f.n+'」 '+esc(f.msg)+'</p>'}).join('')+'</div>';
+ b+=tsc(s,X.map((x,i)=>({n:x.loc,c:SER[i],d:hh[x.loc]||[]})),{t:'購入フロー全体の所要時間',f:fsec,th:[{v:30000,c:OC.r,l:'タイムアウト'}],area:false});
+ return '<div class="dash">'+b+'</div>';
+}
+function monNet(s,nm){
+ const want=nm&&nm.startsWith('net:')?nm.slice(4):'';
+ let b='<div class="seg"><button type="button" class="'+(netv==='path'?'on':'')+'" data-netv="path">ネットワークパス</button><button type="button" class="'+(netv==='dev'?'on':'')+(nm==='netdev'&&netv!=='dev'?' next':'')+'" data-netv="dev">機器・回線</button></div>';
+ if(netv==='dev'){
+  const D=netDev(s),hh=s.hh.net||{};
+  b+='<div class="stats">'+stp('ISP-A 回線',Math.round(D.aMb)+' Mbps',SBG.b,hh.a,1000,'1 Gbps中')+stp('ISP-B 回線',Math.round(D.bMb)+' Mbps',SBG.b,hh.b,1000,'1 Gbps中')+stp('fw-01 拒否',D.deny.toLocaleString()+'/分',D.deny>100?SBG.r:SBG.g)+'</div>';
+  b+='<div class="pn"><div class="pt">インターフェース一覧<span class="pts">SNMP で1分ごとに収集</span></div><div class="scroll"><table class="otb"><thead><tr><th>機器</th><th>ポート</th><th>つながる先</th><th>状態</th><th>使用率</th><th>CRCエラー/分</th></tr></thead><tbody>'
+   +D.rows.map(r=>'<tr><td>'+r.dev+'</td><td>'+r.p+'</td><td>'+esc(r.to)+'</td><td><span class="pill '+(r.down?'mute':r.crc?'bad':'ok')+'">'+r.st+(r.act&&!r.down?'・'+r.act:'')+'</span></td><td>'+gz(r.util,70,90)+'</td><td><span class="'+(r.crc>50?'c':'')+'">'+r.crc+'</span></td></tr>').join('')+'</tbody></table></div></div>';
+  b+='<div class="pns">'+tsc(s,[{n:'ISP-A',c:OC.b,d:hh.a||[]},{n:'ISP-B',c:OC.g,d:hh.b||[]}],{t:'上り回線の通信量（Mbps）',area:false})+tsc(s,[{n:'core-sw-01 gi0/3',c:OC.r,d:hh.crc||[]}],{t:'CRCエラー/分',th:[{v:50,c:OC.o,l:'警告 50'}]})+'</div>';
+  return '<div class="dash">'+b+'</div>';
+ }
+ const P=netPaths(s),cp=P[np]||P.osaka;
+ b+='<div class="hpick"><span class="var">経路</span>'+PATHS.map(([k,l])=>'<button type="button" class="hp'+(np===k?' on':'')+(want===k&&np!==k?' next':'')+'" data-path="'+k+'">'+l+'</button>').join('')+'</div>';
+ b+='<div class="pn"><div class="pt">'+cp.label+'<span class="pts">遅延 '+(cp.lat==null?'—':cp.lat.toFixed(1)+'ms')+' ・ パケットロス <span class="'+lossCls(cp.loss)+'">'+cp.loss.toFixed(1)+'%</span></span></div><div class="path">'
+  +cp.hops.map((h,i)=>(i?'<span class="pl '+lossCls(h.loss)+'"></span>':'')+'<div class="hop '+lossCls(h.loss)+'"><b>'+esc(h.n)+'</b><small>'+esc(h.d)+'</small><span>'+(h.lat==null?'応答なし':h.lat.toFixed(1)+'ms')+'</span><span class="'+lossCls(h.loss)+'">ロス '+h.loss.toFixed(h.loss%1?1:0)+'%</span></div>').join('')+'</div>'
+  +(cp.stop?'<p class="onote"><span class="c">'+esc(cp.stop)+' の先に届いていません。</span></p>':'')
+  +'<div class="scroll" style="margin-top:6px"><table class="otb"><thead><tr><th>#</th><th>区間（ホップ）</th><th>遅延</th><th>ロス</th></tr></thead><tbody>'+cp.hops.map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(h.n)+'<small class="sm">'+esc(h.d)+'</small></td><td>'+(h.lat==null?'*':h.lat.toFixed(1)+'ms')+'</td><td><span class="'+lossCls(h.loss)+'">'+h.loss.toFixed(1)+'%</span></td></tr>').join('')+'</tbody></table></div></div>';
+ const hh=(s.hh['path:'+np])||{};
+ b+='<div class="pns">'+tsc(s,[{n:'遅延',c:OC.b,d:hh.lat||[]}],{t:'遅延（ms）',f:v=>v>=100?Math.round(v)+'':v.toFixed(v<10?1:0)})+tsc(s,[{n:'パケットロス',c:OC.r,d:hh.loss||[]}],{t:'パケットロス',f:v=>Math.round(v)+'%',th:[{v:2,c:OC.o,l:'警告 2%'}]})+'</div>';
+ return '<div class="dash">'+b+'</div>';
+}
+
 function upd(force){
  const s=S;if(!s)return;const m=s.m;
  const g=id=>document.getElementById(id);if(!g('clk'))return;
@@ -994,16 +1362,22 @@ function upd(force){
  // 画面の見ている所を記録（訓練の進み具合に使う）
  if(monTab==='hosts')s.did.set('mon hosts',s.t);
  if(monTab==='host')s.did.set('mon '+sel,s.t);
+ if(monTab==='apm'){s.did.set('mon apm',s.t);s.did.set('mon apm:'+apEp,s.t)}
+ if(monTab==='rum'||monTab==='syn')s.did.set('mon '+monTab,s.t);
+ if(monTab==='net'){if(netv==='dev')s.did.set('mon netdev',s.t);else{s.did.set('mon net',s.t);s.did.set('mon net:'+np,s.t)}}
  if(alOpen&&Object.values(s.al).some(a=>a.on&&a.name===alOpen))s.did.set('mon alert:'+alOpen,s.t);
  if(s.train&&!s.done)guideCheck(s);
  const gs=s.train&&GUIDE[s.sc.id][s.step];const nm=gs&&gs.mon||'';
  g('slo').textContent='SLO 99.9%';
  g('odash').textContent=(TABS.find(t=>t[0]===monTab)||TABS[0])[1]+(monTab==='host'?'（'+(sel||'web-01')+'）':'');const lv=g('olive');lv.className='olive'+(s.paused?' off':'');lv.lastChild.textContent=s.paused?'停止中':'ライブ';
- g('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" class="tab'+(monTab===k?' on':'')+((nm==='hosts'&&k==='hosts')||(nm&&nm!=='hosts'&&!nm.startsWith('alert:')&&k==='host'&&!(monTab==='host'&&sel===nm))?' next':'')+'" data-tab="'+k+'">'+l+'</button>').join('');
+ const nt=monTabOf(nm);
+ g('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" class="tab'+(monTab===k?' on':'')+(nt===k&&(monTab!==k||(k==='host'&&sel!==nm))?' next':'')+'" data-tab="'+k+'">'+l+'</button>').join('');
  g('monBody').innerHTML=monBody(s,nm);
  const node=(id,nm2,st,bars,dot)=>'<button type="button" class="node'+(sel===id&&monTab==='host'?' sel':'')+(nm===id?' next':'')+'" data-host="'+id+'"><span class="nm"><span class="dot '+dot+'"></span>'+nm2+'</span>'+bars+'<span class="st">'+st+'</span></button>';
  const webs=s.webs.map(w=>{const dot=w.prov?'x':!w.up||(!w.inPool)?'c':(w.cpu>85||w.disk>85||w.mem>90)?'w':'';return node(w.name,w.name,w.prov?'準備中 '+w.prov+'分':!w.up?'再起動中':!w.inPool?'LBから除外':'稼働中','',dot)}).join('');
- g('topo').innerHTML='<div class="tier">'+node('lb-01','lb-01',s.m.certBad?'証明書切れ':'稼働中','',s.m.certBad?'c':'')+'</div><span class="arrow">→</span><div class="tier">'+webs+'</div><span class="arrow">→</span><div class="tier">'+node('db-01','db-01',s.db.down?'再起動中':'稼働中','',s.db.down||s.db.cpu>90?'c':s.db.cpu>70?'w':'')+node('cache-01','cache-01','稼働中','','')+'</div>';
+ const N=s.net,nb=(l,st,dot)=>'<button type="button" class="node" data-mon="netdev"><span class="nm"><span class="dot '+dot+'"></span>'+l+'</span><span class="st">'+st+'</span></button>';
+ const ntier=s.sc.net?'<div class="tier">'+nb('ISP-A / ISP-B',N.prepend?'ISP-B に寄せ中':N.ispA.loss?'ISP-A 不安定':'2回線で稼働',N.ispA.loss&&!N.prepend?'w':'')+nb('rt-edge-01','入口ルーター','')+nb('fw-01',N.fw.block?'決済APIを拒否中':'稼働中',N.fw.block?'c':'')+nb('core-sw-01',N.link.crc&&portUp(s,'gi0/3')?'gi0/3 エラー':'稼働中',N.link.crc&&portUp(s,'gi0/3')?'w':'')+'</div><span class="arrow">→</span>':'';
+ g('topo').innerHTML=ntier+'<div class="tier">'+node('lb-01','lb-01',s.m.certBad?'証明書切れ':'稼働中','',s.m.certBad?'c':'')+'</div><span class="arrow">→</span><div class="tier">'+webs+'</div><span class="arrow">→</span><div class="tier">'+node('db-01','db-01',s.db.down?'再起動中':'稼働中','',s.db.down||s.db.cpu>90?'c':s.db.cpu>70?'w':'')+node('cache-01','cache-01','稼働中','','')+'</div>';
  const act=Object.values(s.al).filter(a=>a.on).sort((a,b)=>(a.sv===b.sv?0:a.sv==='crit'?-1:1));
  g('alc').textContent=act.length?'発報中 '+act.length+'件 ・ タップで説明':'';
  g('al').innerHTML=act.length?act.map(a=>'<button type="button" class="a '+a.sv+(nm==='alert:'+a.name&&alOpen!==a.name?' next':'')+'" data-alert="'+a.name+'"><span class="abody"><span class="atop"><span class="ast '+a.sv+'">'+(a.sv==='crit'?'Critical':'Warning')+'</span><b class="mono">'+a.name+'</b></span><span class="lbls"><span>severity='+(a.sv==='crit'?'critical':'warning')+'</span><span>target='+esc(a.tg)+'</span></span><small>'+a.desc+'</small></span><span class="ti">'+s.fmt(a.since)+' から<br>'+Math.max(0,s.t-a.since)+'分</span>'+(alOpen===a.name?'<span class="ahelp">'+esc(AHELP[a.name]||'')+'</span>':'')+'</button>').join(''):'<p class="empty"><span class="pill ok">正常</span> 鳴っているアラートはありません</p>';
@@ -1024,9 +1398,10 @@ function renderChips(force){
  if(!force&&chipSel===sel+S.webs.length+nx)return;chipSel=sel+S.webs.length+nx;
  const isN=c=>nx&&(c.trim()===nx||(c.endsWith(' ')&&nx.startsWith(c))||(c.startsWith('scale web')&&nx.startsWith('scale web')));
  const h=sel||'web-01';
- const look=['logs '+(h==='lb-01'||h==='db-01'||h==='cache-01'?'web-01':h),'logs lb-01','logs db-01','deploys','config','db slow','curl','cert'];
- const fix=['scale web '+Math.min(6,S.webs.length+1),'restart '+h,'rollback','config log_level info','logrotate '+h,'db index ','cert renew','reload lb','block ','ratelimit on'];
- document.getElementById('chips').innerHTML='<b>調べる（ログ・変更履歴・設定）</b>'+look.map(c=>'<button type="button" class="chip'+(isN(c)?' next':'')+'" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
+ const isNet=!!S.sc.net;
+ const look=isNet?['show bgp','show interfaces','mtr osaka','mtr pay','mtr web-02','fw log','fw changes','fw rules','logs lb-01','deploys']:['logs '+(h==='lb-01'||h==='db-01'||h==='cache-01'?'web-01':h),'logs lb-01','logs db-01','deploys','config','db slow','curl','cert'];
+ const fix=isNet?['bgp prepend isp-a','bgp prepend off','fw rollback','shutdown core-sw-01 ','no shutdown core-sw-01 ','restart '+h,'scale web '+Math.min(6,S.webs.length+1),'rollback']:['scale web '+Math.min(6,S.webs.length+1),'restart '+h,'rollback','config log_level info','logrotate '+h,'db index ','cert renew','reload lb','block ','ratelimit on'];
+ document.getElementById('chips').innerHTML='<b>調べる（'+(isNet?'経路・機器・ファイアウォール':'ログ・変更履歴・設定')+'）</b>'+look.map(c=>'<button type="button" class="chip'+(isN(c)?' next':'')+'" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
  +'<b>手を打つ（入力欄に入ります。実行で確定）</b>'+fix.map(c=>'<button type="button" class="chip act'+(isN(c)?' next':'')+'" data-fill="'+esc(c)+'">'+esc(c.trim())+(c.endsWith(' ')?' …':'')+'</button>').join('')
  +'<b>その他</b><button type="button" class="chip" data-cmd="help">help</button><button type="button" class="chip" data-cmd="hint">hint</button><button type="button" class="chip" data-cmd="clear">clear</button><button type="button" class="chip" data-giveup="1">あきらめる</button>';
 }
@@ -1046,7 +1421,7 @@ function renderMentor(force){
  const rdy=!st.ready||st.ready(S);const tip=rdy?st.tip:st.wait;
  h+='<div class="mnext"><small>'+(st.end?'おつかれさまでした':'次にやること')+'</small><b>'+esc(st.g)+'</b>'+(tip?'<p>'+esc(tip)+'</p>':'')+'</div><div class="mbtns">';
  if(st.cmd&&rdy)h+='<button class="btn" type="button" data-run="'+esc(st.cmd)+'">コンソールで実行：<code>'+esc(st.cmd)+'</code></button>';
- if(st.mon)h+='<button class="btn" type="button" data-mon="'+esc(st.mon)+'">監視ツールで開く：'+esc(st.mon==='hosts'?'ホスト一覧':st.mon.startsWith('alert:')?'アラート '+st.mon.slice(6):st.mon+' の詳細')+'</button>';
+ if(st.mon)h+='<button class="btn" type="button" data-mon="'+esc(st.mon)+'">監視ツールで開く：'+esc(monLabel(st.mon))+'</button>';
  if(st.end)h+='<button class="btn" type="button" data-tutend="1">研修を終える</button>';
  else if(S.paused)h+='<button class="btn2" type="button" data-resume="1">時間を再開する</button>';
  h+='</div>';
@@ -1059,9 +1434,9 @@ function pmView(){
  const f=p.fmt;
  const nx=SC[SC.indexOf(sc)+1];
  if(p.tut){
-  app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>研修 ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">研修完了</div><p style="color:#b6bfcc;margin:8px 0 0">調べるコマンドの基本がそろいました。次は本物の障害を、ガイド付きで解いてみましょう。</p></div>'
+  app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>研修 ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">研修完了</div><p style="color:#b6bfcc;margin:8px 0 0">'+esc(sc.doneText||'調べるコマンドの基本がそろいました。次は本物の障害を、ガイド付きで解いてみましょう。')+'</p></div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+(nx?'<button class="btn" type="button" data-sc="'+nx.id+'">次へ：'+esc(nx.name)+'</button>':'')+'<button class="btn2" type="button" id="homeBtn3">シナリオ一覧</button></div></div>'
-  +'<div class="page"><h3 style="margin-top:0">覚えたコマンド</h3><ul>'+GUIDE.intro.filter(x=>x.cmd).map(x=>'<li><span class="kbd">'+esc(x.cmd)+'</span> '+esc(x.g)+'</li>').join('')+'</ul><h3>この研修で出てきた言葉</h3><div class="cons">'+CON.intro.map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('')+'</div></div></div></div>';
+  +'<div class="page"><h3 style="margin-top:0">やったこと</h3><ul>'+GUIDE[sc.id].filter(x=>x.cmd||x.mon).map(x=>'<li>'+(x.cmd?'<span class="kbd">'+esc(x.cmd)+'</span> ':'')+esc(x.g)+'</li>').join('')+'</ul><h3>この研修で出てきた言葉</h3><div class="cons">'+(CON[sc.id]||[]).map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('')+'</div></div></div></div>';
   window.scrollTo(0,0);return;
  }
  app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>ポストモーテム ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">'+(p.ok?(p.train?(p.start===null?'未然に防止':'訓練クリア'):(p.start===null?'未然に防止 評価 ':'復旧 評価 ')+p.rank):'時間切れ')+'</div><p style="color:#b6bfcc;margin:8px 0 0">'+(p.ok?(p.start===null?'アラートが鳴る前に手を打ち、障害を防ぎました。':'目安の復旧時間は'+sc.par+'分です。'):'アラートから60分以内に復旧できませんでした。')+'</p><div class="nums"><div><small>復旧までの時間（MTTR）</small><b>'+(p.start===null?'—':p.mttr+'分')+'</b></div><div><small>最初の調査まで</small><b>'+(p.firstCmd===null||p.start===null?'—':Math.max(0,p.firstCmd-p.start)+'分')+'</b></div><div><small>失った注文</small><b>'+p.lost.toLocaleString()+'件</b></div><div><small>売上への影響（平均4,200円）</small><b>約'+Math.round(p.yen/10000).toLocaleString()+'万円</b></div><div><small>使ったエラー予算</small><b>'+p.used.toFixed(1)+'%</b></div><div><small>追加サーバー費</small><b>'+p.cost.toLocaleString()+'円</b></div></div>'+(p.train?'<p style="color:#b6bfcc;margin:12px 0 0;font-size:14px">訓練モードの記録です。本番の評価には入りません。次は同じシナリオを、ガイドなしの本番で試してみましょう。</p>':'')+'</div>'
@@ -1089,11 +1464,14 @@ document.addEventListener('click',e=>{
  if(d.tutend){finish(S,true);return}
  if(d.run){exec(d.run);const o=document.getElementById('out');if(o&&o.scrollIntoView){const r=o.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)o.scrollIntoView({block:'center'})}return}
  if(d.hm){hm=d.hm;upd(true);return}
+ if(d.ep){apEp=d.ep;upd(true);return}
+ if(d.path){np=d.path;upd(true);return}
+ if(d.netv){netv=d.netv;upd(true);return}
  if(d.host){sel=d.host;monTab='host';upd(true);return}
  if(d.tab){monTab=d.tab;upd(true);return}
  if(d.alert){alOpen=alOpen===d.alert?null:d.alert;upd(true);return}
  if(d.toguide){const mt=document.getElementById('mentor');if(mt)mt.scrollIntoView({block:'start'});return}
- if(d.mon){const v=d.mon;if(v==='hosts')monTab='hosts';else if(v.startsWith('alert:'))alOpen=v.slice(6);else{monTab='host';sel=v}upd(true);const t=document.getElementById(v.startsWith('alert:')?'albox':'mon');if(t&&t.scrollIntoView){const r=t.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)t.scrollIntoView({block:'start'})}return}
+ if(d.mon){const v=d.mon;openMon(v);upd(true);const t=document.getElementById(v.startsWith('alert:')?'albox':'mon');if(t&&t.scrollIntoView){const r=t.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)t.scrollIntoView({block:'start'})}return}
  if(d.cmd){exec(d.cmd);return}
  if(d.fill!==undefined){const i=document.getElementById('cmd');i.value=d.fill;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}return}
  if(d.giveup){if(b.dataset.sure){finish(S,false)}else{b.dataset.sure='1';b.textContent='本当にあきらめる'}return}
