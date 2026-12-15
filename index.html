@@ -3,544 +3,675 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>レストランIT運用ゲーム</title>
-<meta name="claude:search" content="Webサービスの立ち上げと障害対応を、出前もできるレストランにたとえて体験するブラウザゲーム。開店準備で厨房（サーバー）や食材庫（データベース）を用意し、そのあと起きる6つの障害を、計器盤や業務日誌（ログ）を調べて原因と対処を選んで直す。IT運用、インフラ、トラブルシューティングの入門用シミュレーション。">
+<title>オンコール運用シミュレーター</title>
+<meta name="claude:search" content="ECサイトのオンコール当番になって、リアルタイムに進む障害に対応する運用シミュレーター。監視ダッシュボードとアラートを見ながら、ターミナルでtopやdf、ログ、デプロイ履歴を調べ、スケールアウトやロールバック、インデックス作成、証明書更新などで復旧させる。終わるとMTTRや失った注文数をまとめたポストモーテムが出る。SRE、インフラ運用、障害対応トレーニング。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1a17,#f3eee8);--mut:light-dark(#655b52,#b9ada2);--panel:light-dark(#f5f0ea,#221b17);--line:light-dark(#e2d8cd,#3b312a);--red:#d63f2a;--redk:light-dark(#b8321f,#ff7a63);--mus:#ffc23d;--blue:light-dark(#22719a,#69b8de);--card:light-dark(#ffffff,#1c1613)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#101216);--card:light-dark(#ffffff,#181b21);--ink:light-dark(#15181d,#e9ecf1);--mut:light-dark(#5f6672,#9aa3b0);--line:light-dark(#dde1e7,#2a2f38);--acc:#e5484d;--acck:light-dark(#c9363b,#ff7b7f);--ok:light-dark(#1d8a6f,#3fc8a3);--warn:light-dark(#b7791f,#f0b44c);--blue:light-dark(#2563c9,#6aa6ff);--term:#0f1115;--termink:#d7dde6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
-h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.15;margin:0}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
-.top{background:var(--red);color:#fff;padding:10px max(16px,4vw);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font-size:clamp(20px,3vw,26px);flex:1 1 auto}
-.top button{background:#fff;color:var(--red);border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
-.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 48px}
-.hero{background:var(--red);color:#fff;padding:0 max(16px,4vw) 28px}
-.hero .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:center}
-.hero h2{font-size:clamp(30px,4.6vw,50px);line-height:1.05}
-.hero p{font-size:17px;max-width:34em;margin:14px 0 20px}
-.big{background:var(--mus);color:#2a1d00;border:0;border-radius:14px;min-height:52px;padding:0 26px;font-weight:800;font-size:18px;font-family:"M PLUS Rounded 1c",sans-serif}
-.sc{width:100%;height:auto;display:block;border-radius:16px;background:#cfe9f4}
-.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
-.st{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px}
-.st:not(:disabled):hover{border-color:var(--red)}
-.st:disabled{opacity:.5;cursor:not-allowed}
-.st b{font-family:"M PLUS Rounded 1c",sans-serif;font-size:19px;font-weight:800}
-.st small{color:var(--mut);font-size:14px}
-.st .n{color:var(--redk);font-weight:700;font-size:14px}
-.stars{color:#e3a400;letter-spacing:2px;font-size:18px}
-.stars i{color:var(--line);font-style:normal}
-.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
-.sec h3{font-size:24px}
-.sec span{color:var(--mut)}
-.ghost{background:transparent;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
-.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
-.game .left{position:sticky;top:12px}
-.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
-.pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
-.pill.r{background:var(--red);color:#fff}
-.panel{display:flex;flex-direction:column;gap:14px}
-.alarm{background:var(--mus);color:#2a1d00;border-radius:16px;padding:14px 16px}
-.alarm b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:20px;line-height:1.3}
-.voice{background:var(--panel);border-radius:16px;padding:14px 16px;position:relative}
-.voice small{color:var(--mut);display:block;font-size:14px}
-.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
-.box h3{font-size:19px;margin-bottom:10px}
-.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.src{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;padding:6px 10px;text-align:left;line-height:1.3}
-.src.seen{border-color:var(--blue)}
-.src.clue{border-color:var(--red)}
-.src span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
-.res{border-left:5px solid var(--blue);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 14px}
-.res.bad{border-left-color:var(--red)}
-.res h4{margin:0 0 8px;font-size:16px}
-.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;padding:3px 0}
-.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
-.row.bad .bar i{background:var(--red)}
-.row.bad .v{color:var(--redk);font-weight:700}
-.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
-.log div{padding:2px 0}
-.log .bad{color:var(--redk);font-weight:700}
-.note{font-size:14px;color:var(--mut);margin:8px 0 0}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{text-align:left;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.45}
-.opt:not(:disabled):hover{border-color:var(--red)}
-.opt.no{opacity:.55;text-decoration:line-through}
-.opt.yes{border-color:var(--blue);background:var(--panel)}
-.fb{border-radius:12px;padding:10px 14px;font-size:15px}
-.fb.no{background:light-dark(#fde7e3,#3a1712)}
-.fb.yes{background:light-dark(#e2f1f8,#0f2a36)}
-.go{background:var(--red);color:#fff;border:0;border-radius:14px;min-height:52px;padding:0 22px;font-weight:800;font-size:17px;font-family:"M PLUS Rounded 1c",sans-serif}
-.go:disabled{opacity:.4}
-.acts{display:flex;gap:10px;flex-wrap:wrap}
-.win{background:var(--red);color:#fff;border-radius:18px;padding:18px}
-.win h3{font-size:26px}
-.win .stars{font-size:28px;color:var(--mus)}
-.win .stars i{color:rgba(255,255,255,.35)}
-.ex h4{margin:12px 0 4px;font-size:16px;color:var(--redk)}
-.ex p{margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{background:var(--panel);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
-.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
-.term{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
-.term b{font-size:18px;font-family:"M PLUS Rounded 1c",sans-serif}
-.term em{display:block;font-style:normal;color:var(--redk);font-weight:700;font-size:15px}
-.term p{margin:6px 0 0;font-size:15px}
-.term.lock{opacity:.55}
-.q{font-size:18px;font-weight:700;margin:0 0 4px}
-.cond{color:var(--mut);font-size:15px;margin:0 0 10px}
-.steps{display:flex;gap:6px;margin-bottom:10px}
-.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}
-.steps i.on{background:var(--red)}
-.done-all{background:var(--mus);color:#2a1d00;border-radius:16px;padding:16px;margin-top:18px;font-weight:700}
-/* scene */
-.part{transition:opacity .3s}
-.part.dim{opacity:.18}
-.hl{fill:none;stroke:var(--red);stroke-width:6;opacity:0;rx:14}
-.hot .hl{opacity:1;animation:pl 1.2s ease-in-out infinite}
-.tag rect{fill:#fff;stroke:#1d1a17;stroke-width:1.5}
-.tag text{font:700 17px "Noto Sans JP",sans-serif;fill:#1d1a17}
-.tag text.s{font-weight:400;font-size:14px;fill:#5a4f46}
-.hot .tag rect{fill:#ffe9a8}
-.ring{transform-origin:635px 92px;animation:rg .35s ease-in-out infinite alternate}
-@keyframes pl{50%{opacity:.25}}
-@keyframes rg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
-@media (prefers-reduced-motion:reduce){.hot .hl,.ring{animation:none}}
-@media (max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.game .left{position:static}.hero .in{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:520px){.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;font-size:14px}}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans JP","Hiragino Sans",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mono,pre,code{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+.top{background:var(--term);color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px max(14px,2.5vw)}
+.top h1{font-size:18px;font-weight:700;flex:1 1 auto}
+.top h1 i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-right:8px;font-style:normal}
+.tb{background:transparent;border:1px solid #3a404b;border-radius:8px;color:#fff;min-height:40px;padding:0 12px;font-size:14px}
+.tb.on{background:#fff;color:var(--term)}
+.wrap{max-width:1320px;margin:0 auto;padding:18px max(14px,2.5vw) 40px}
+.hero{background:var(--term);color:#e9ecf1;padding:28px max(14px,2.5vw) 30px}
+.hero .in{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.hero h2{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+.hero p{color:#b6bfcc;font-size:16px;max-width:36em}
+.shot{background:#171a20;border:1px solid #2a2f38;border-radius:14px;padding:14px;font-size:13px;color:#d7dde6}
+.shot .l{display:flex;gap:8px;align-items:center;padding:4px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:12px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.sc:hover{border-color:var(--blue)}
+.sc b{font-size:18px}
+.sc small{color:var(--mut)}
+.sc .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;font-size:13px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--mut)}
+.rank{font-weight:700;color:var(--blue)}
+.h3{font-size:22px;font-weight:700;margin-top:26px}
+.sub{color:var(--mut);margin:4px 0 0}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 22px;font-weight:700;font-size:16px}
+.btn2{background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600}
+.brief{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.page{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.pager{background:var(--acc);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.pager small{opacity:.85;display:block}
+.pager b{font-size:18px;display:block;margin-top:2px}
+.page h3{font-size:17px;margin:14px 0 6px}
+.page ul{margin:0;padding-left:1.2em}
+.kbd{font-family:"JetBrains Mono",monospace;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;font-size:13px}
+/* game */
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px max(14px,2.5vw);display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap}
+.clock{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700}
+.kpi{display:flex;flex-direction:column;line-height:1.2}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{font-size:16px}
+.kpi b.bad{color:var(--acck)}
+.sp{display:flex;gap:4px;margin-left:auto}
+.sp button{min-height:40px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-weight:700;font-size:14px}
+.sp button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px max(14px,2.5vw) 30px;max-width:1500px;margin:0 auto}
+.col{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box h3{font-size:14px;color:var(--mut);font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.ch small{color:var(--mut);font-size:12px;display:block}
+.ch b{font-size:20px;font-family:"JetBrains Mono",monospace}
+.ch b.bad{color:var(--acck)}
+.ch svg{display:block;width:100%;height:42px}
+.topo{display:flex;align-items:stretch;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tier{display:flex;flex-direction:column;gap:6px;justify-content:center;flex:1 1 0}
+.arrow{align-self:center;color:var(--mut);font-size:14px;flex:none}
+.node{border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg);text-align:left;min-width:96px;min-height:44px}
+.node.sel{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.node .nm{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.dot.w{background:var(--warn)}.dot.c{background:var(--acc)}.dot.x{background:var(--mut)}
+.mb{display:grid;grid-template-columns:2.6em minmax(0,1fr) 2.8em;gap:4px;align-items:center;font-size:11px;color:var(--mut);font-family:"JetBrains Mono",monospace}
+.mb span.t{height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.mb span.t i{display:block;height:100%;background:var(--ok)}
+.mb span.t i.w{background:var(--warn)}.mb span.t i.c{background:var(--acc)}
+.node .st{font-size:11px;color:var(--mut)}
+.al{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow-y:auto}
+.a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border-radius:8px;padding:6px 8px;background:var(--bg);font-size:13.5px}
+.a .sv{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;color:#fff}
+.a .sv.crit{background:var(--acc)}.a .sv.warn{background:var(--warn)}
+.a .ti{color:var(--mut);font-family:"JetBrains Mono",monospace;font-size:12px}
+.empty{color:var(--mut);font-size:13.5px}
+.term{background:var(--term);color:var(--termink);border-radius:12px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #232831}
+.out{font:13px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace;padding:12px;height:min(52vh,520px);overflow:auto;white-space:pre;tab-size:4}
+.out .c{color:#7fb4ff}.out .e{color:#ff8a8d}.out .w{color:#f3c66b}.out .g{color:#6fd8b5}.out .m{color:#8b94a3}
+.inp{display:flex;gap:8px;border-top:1px solid #232831;padding:8px;align-items:center}
+.inp span{color:#6fd8b5;font:13px "JetBrains Mono",monospace}
+.inp input{flex:1;background:#171a20;border:1px solid #2a2f38;border-radius:8px;color:#fff;min-height:44px;padding:0 10px;font:16px "JetBrains Mono",monospace}
+.inp button{background:#fff;color:var(--term);border:0;border-radius:8px;min-height:44px;padding:0 14px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips b{width:100%;font-size:12px;color:var(--mut);font-weight:600;margin-top:4px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:40px;padding:0 10px;font:13px "JetBrains Mono",monospace}
+.chip.act{border-color:var(--acck);color:var(--acck)}
+.hint{background:light-dark(#fff6e0,#2a2312);border-radius:10px;padding:10px 12px;font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov .page{max-width:520px;width:100%}
+/* postmortem */
+.pm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.big{font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1}
+.res{background:var(--term);color:#e9ecf1;border-radius:14px;padding:20px}
+.res small{color:#9aa3b0}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.nums div{border-top:1px solid #2a2f38;padding-top:8px}
+.nums b{display:block;font-size:22px;font-family:"JetBrains Mono",monospace}
+.tl{list-style:none;margin:0;padding:0;font-size:14px}
+.tl li{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tl li span{font-family:"JetBrains Mono",monospace;color:var(--mut)}
+.tl li.k{color:var(--acck);font-weight:600}
+.tl li.f{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto}
+@media (max-width:980px){.grid,.brief,.pm,.hero .in{grid-template-columns:minmax(0,1fr)}.out{height:46vh}}
+@media (max-width:520px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ch b{font-size:16px}.clock{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header class="top"><h1>レストランIT運用ゲーム</h1><button id="homeBtn" type="button">ステージ一覧</button></header>
+<header class="top"><h1><i></i>オンコール運用シミュレーター</h1><button class="tb" id="homeBtn" type="button">シナリオ一覧</button></header>
 <main id="app"><div class="wrap"><p>読み込み中…</p></div></main>
 <script>
 {
-const PARTS=['road','dns','door','lb','kitchen','monitor','pantry','shelf'];
-
-const SRC={
- kitchen:['厨房の計器','サーバー'],
- pantry:['食材庫の計器','データベース'],
- road:['道路と入口の計器','ネットワーク'],
- log:['業務日誌','ログ'],
- change:['変更記録','最近やった変更']
-};
-const SRCPART={kitchen:['kitchen'],pantry:['pantry'],road:['road','door'],log:['shelf'],change:[]};
-
-const BUILD={id:'build',kind:'build',name:'開店準備',sub:'出前の注文サイトを立ち上げる',qs:[
- {parts:['kitchen'],q:'料理を作る「厨房」をどこに用意する？',c:'条件：最初はお金をかけずに小さく始めたい。人気が出たらすぐ広げたい。',o:[
-  ['自分で厨房を建てる（オンプレミス）',0,'自前の厨房は自由がききますが、建てるのに時間とお金がかかり、急に広げるのも大変です。今回の条件には合いません。'],
-  ['使う分だけ借りられるレンタルキッチン（クラウド）',1,'正解です。必要な分だけ借りて、忙しくなったら台数を増やせます。厨房＝サーバー、レンタルキッチン＝クラウドです。'],
-  ['自宅の台所で作る（個人のパソコン）',0,'家の台所は夜に電気を消したら止まり、鍵も甘いままです。お店を任せるには向きません。']]},
- {parts:['pantry','shelf'],q:'注文や会員の情報（食材）をどこにしまう？',c:'条件：何万件たまっても、すぐ取り出せて、なくならないこと。',o:[
-  ['コックの作業台に置いておく（サーバーのメモリ）',0,'作業台は速いですが、片付けたり厨房を閉めたりすると消えてしまいます。'],
-  ['店長が紙のメモで持ち歩く',0,'探すのも大変で、店長が休むと誰も使えません。'],
-  ['鍵付きで整理された食材庫（データベース）と、記録を置く棚（ストレージ）',1,'正解です。食材庫＝データベースは情報を整理してしまい、すぐ取り出せます。帳簿や日誌は棚＝ストレージに置きます。']]},
- {parts:['road','dns','door'],q:'お客さんに店を見つけて、安心して入ってもらうには？',c:'条件：店の名前で探せて、注文の中身を盗み見されないこと。',o:[
-  ['番地の数字（IPアドレス）だけをチラシに書く',0,'数字は覚えにくく、引っ越すと届かなくなります。店の名前（ドメイン）で探せるようにしましょう。'],
-  ['店の名前を地図の住所録（DNS）に載せ、鍵付きの入口（HTTPS）にする',1,'正解です。住所録＝DNSが店の名前を番地に変えてくれます。鍵付きの入口＝HTTPSで、通り道（ネットワーク）での盗み見を防ぎます。'],
-  ['入口は開けっぱなしにして、入りやすくする',0,'鍵のない入口では、住所やカード番号が途中で盗み見されるおそれがあります。']]},
- {parts:['monitor'],q:'夜中や忙しい時間の異変に、どう気づく？',c:'条件：お客さんが困る前に気づきたい。',o:[
-  ['お客さんから苦情が来たら対応する',0,'苦情が来た時点で、多くのお客さんはもう帰ってしまっています。'],
-  ['毎朝、店長が全部の部屋を見回る',0,'朝の見回りでは、夜中や昼の混雑中の異変に気づけません。'],
-  ['計器盤と警報ベル（監視とアラート）をつけ、業務日誌（ログ）を残す',1,'正解です。計器盤で状態を見張り、おかしな値になったら警報ベルが鳴ります。業務日誌は、あとで原因を探す手がかりになります。']]}
-]};
-
-const INC=[
-{id:'i1',name:'テレビで紹介されて大混雑',sub:'アクセス集中',time:'12:01',
- alarm:'注文画面の表示に8秒（いつもは1秒）',
- voice:['「画面がなかなか出ない！結局あきらめた」','SNSへの書き込み'],
- hot:['kitchen'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','98%',98,1],['作業台の広さ（メモリ）','62%',62,0],['棚の空き（ディスク）','40%使用',40,0]],n:'コック全員が手いっぱいです。'},
-  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','35%',35,0]],n:'食材庫はいつも通りです。'},
-  road:{m:[['来店数（アクセス数）','毎分3,000（いつもの5倍）',95,1],['道路の混み具合（回線）','45%',45,0],['エラーになった注文','2%',4,0]],n:'お客さんの数が急に増えています。道路はまだ空いています。'},
-  log:{l:[['11:58','お昼の情報番組で店が紹介される',0],['12:01','来店数が急に増える',1],['12:03','注文の順番待ちが上限に近い',1],['12:04','画面の表示に8.2秒',1]]},
-  change:{l:[['3日前','メニュー写真を差し替え（問題なし）',0],['','このあとの変更はありません',0]]}
- },
- cause:[
-  ['お客さんが急に増え、厨房の手が足りない（アクセス集中）',1,'正解です。来店数が5倍になり、コックの手（CPU）が98%で追いつきません。'],
-  ['食材庫が散らかって取り出しが遅い（データベースの遅れ）',0,'食材庫の計器はいつも通りです。'],
-  ['道路が工事中で通れない（回線の障害）',0,'道路は45%しか混んでおらず、お客さんは店まで来られています。'],
-  ['新メニューのレシピが間違っている（新しいプログラムの不具合）',0,'ここ3日、変更はありません。']],
- fix:[
-  ['厨房を一度閉めて掃除する（再起動）',0,'閉めている間は誰も注文できず、開け直してもお客さんの数は変わりません。'],
-  ['同じ厨房をもう1つ借り、案内係に振り分けてもらう（スケールアウトとロードバランサー）',1,'正解です。レンタルキッチンなら数分で厨房を増やせます。'],
-  ['食材庫を広くする',0,'困っているのは厨房の手で、食材庫ではありません。'],
-  ['混雑が落ち着くまで待つ',0,'待っている間に、せっかくのお客さんが帰ってしまいます。']],
- ex:['テレビの紹介でお客さんが5倍に増え、コックの手が足りなくなりました。同じ厨房をもう1つ借り、入口の案内係が空いている厨房へお客さんを振り分けて解決しました。',
-  '急なアクセス集中でCPUが足りなくなりました。サーバーを増やし（スケールアウト）、ロードバランサーで振り分けて復旧しました。クラウドなら、混雑に合わせて自動で増減させる設定（オートスケール）もできます。',
-  'CPUの使用率とアクセス数を一緒に見張り、80%を超えたら警報を鳴らすようにすると、お客さんが待たされる前に手を打てます。'],
- terms:['cpu','scale','lb']},
-{id:'i2',name:'注文ボタンがエラーになる',sub:'ディスクがいっぱい',time:'19:40',
- alarm:'注文の確定で35%がエラー',
- voice:['「注文ボタンを押すとエラー。何度押しても同じ」','お問い合わせフォーム'],
- hot:['shelf'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','22%',22,0],['作業台の広さ（メモリ）','50%',50,0],['棚の空き（ディスク）','100%使用',100,1]],n:'棚が完全に埋まっています。'},
-  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','30%',30,0]],n:'食材庫はいつも通りです。'},
-  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['道路の混み具合（回線）','30%',30,0],['エラーになった注文','35%',35,1]],n:'来店数は普通なのに、注文の確定が失敗しています。'},
-  log:{l:[['19:38','書き込みに失敗：棚に空きがありません（No space left on device）',1],['19:38','注文の受付票を保存できません',1],['','業務日誌の大きさ：半年分で120GB',1]]},
-  change:{l:[['','最近の変更はありません',0],['半年前','開店時に業務日誌を残す設定をした',0]]}
- },
- cause:[
-  ['注文が急に増えた（アクセス集中）',0,'来店数はいつも通りです。'],
-  ['業務日誌（ログ）がたまり続け、棚（ディスク）がいっぱいになった',1,'正解です。半年分の日誌で棚が埋まり、新しい注文の受付票を置けなくなりました。'],
-  ['食材庫が壊れた（データベースの障害）',0,'食材庫の計器はいつも通りです。'],
-  ['道路で事故があった（回線の障害）',0,'道路は空いていて、来店数も普通です。']],
- fix:[
-  ['棚の中身を全部捨てる',0,'大事な記録まで消えてしまいます。何を消すか確かめてから片付けましょう。'],
-  ['コックを増やす',0,'コックの手は空いています。足りないのは棚の空きです。'],
-  ['古い日誌を倉庫へ移して空きを作り、古い日誌を自動で片付ける設定（ログローテーション）にする',1,'正解です。今すぐ空きを作り、二度とあふれないようにしました。'],
-  ['厨房を再起動する',0,'再起動しても、棚はいっぱいのままです。']],
- ex:['業務日誌を半年分ずっと棚に積んでいたため、棚があふれ、新しい注文の受付票を置けなくなりました。古い日誌を倉庫に移し、決まった期間で片付けるルールを作りました。',
-  'ログがたまり続けてディスクが満杯になり、データを書き込めなくなりました。古いログを退避して空きを作り、ログローテーション（古いログを自動で圧縮・削除する設定）で再発を防ぎました。',
-  'ディスク使用率を見張り、80%で警報を鳴らせば、満杯になる前に片付けられます。'],
- terms:['storage','rotate']},
-{id:'i3',name:'新メニュー公開の直後にエラー',sub:'リリース後の不具合',time:'14:05',
- alarm:'14時すぎからエラーが急増（60%）',
- voice:['「カートに入れると画面が真っ白になる」','お問い合わせフォーム'],
- hot:['kitchen','monitor'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','30%',30,0],['作業台の広さ（メモリ）','55%',55,0],['棚の空き（ディスク）','50%使用',50,0]],n:'厨房の手も道具もいつも通りです。'},
-  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','25%',25,0]],n:'食材庫はいつも通りです。'},
-  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['エラーになった注文','60%',60,1]],n:'お客さんは来ているのに、多くの注文が失敗しています。'},
-  log:{l:[['13:58','新しいバージョン v2.3 で営業開始',0],['14:02','エラー：支払い画面の処理で想定外の値（v2.3）',1],['14:03','同じエラーが1分に400件',1]]},
-  change:{l:[['13:58','開発チームが新バージョン v2.3 を公開（期間限定セットを追加）',1],['先週','v2.2 を公開（問題なし）',0]]}
- },
- cause:[
-  ['新しいバージョンに不具合がある（新レシピの間違い）',1,'正解です。v2.3を公開した4分後からエラーが出ています。変更記録と業務日誌の時刻が一致します。'],
-  ['お客さんが急に増えた',0,'来店数はいつも通りです。'],
-  ['営業許可証の期限が切れた（証明書切れ）',0,'それならお客さんは入口で警告を見るはずで、カートまで進めません。'],
-  ['棚がいっぱいになった（ディスク満杯）',0,'棚の使用は50%です。']],
- fix:[
-  ['本番の店でプログラムを直接書き換えて直す',0,'確かめないまま本番を直すと、さらに壊すおそれがあります。'],
-  ['厨房を増やす',0,'厨房の手は空いています。レシピが間違っているので、人を増やしても同じ失敗が増えるだけです。'],
-  ['まず前のバージョン v2.2 に戻し（ロールバック）、開発チームに直してもらう',1,'正解です。まずお客さんが注文できる状態に戻し、原因の修正は落ち着いてから行います。'],
-  ['新メニューの広告を止める',0,'広告を止めても、すでに公開された間違ったレシピは直りません。']],
- ex:['新メニュー（新バージョン）のレシピに間違いがあり、支払いで料理が止まりました。いったん前のレシピに戻して営業を続け、新レシピは試作し直すことにしました。',
-  '新しいバージョンを本番に出すこと（デプロイ）の直後に不具合が出ました。前のバージョンに戻す（ロールバック）ことで、短い時間で復旧できました。',
-  '障害の多くは「何かを変えたあと」に起きます。警報の時刻と変更記録を並べて見る習慣（変更管理）が近道です。'],
- terms:['deploy','rollback']},
-{id:'i4',name:'注文履歴がじわじわ遅い',sub:'データベースの遅れ',time:'21:10',
- alarm:'注文履歴の画面に12秒（いつもは1秒）',
- voice:['「注文履歴を開くと、ずっとくるくるしてる」','アプリのレビュー'],
- hot:['pantry'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','35%',35,0],['作業台の広さ（メモリ）','60%',60,0]],n:'コックは手が空いていて、食材が届くのを待っています。'},
-  pantry:{m:[['取り出しの速さ','4.8秒（いつもは0.02秒）',96,1],['食材庫係の手（DBのCPU）','95%',95,1],['しまってある注文の数','300万件（1年前の10倍）',80,1]],n:'食材庫で探すのにとても時間がかかっています。'},
-  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['エラーになった注文','3%',6,0]],n:'道路と入口はいつも通りです。'},
-  log:{l:[['21:08','遅い取り出し 4.8秒：会員番号で注文履歴を検索',1],['','（棚札がないため、全部の棚を端から順番に調べています）',1]]},
-  change:{l:[['','最近の変更はありません',0],['','会員はこの1年で10倍に増えた',1]]}
- },
- cause:[
-  ['厨房のコックが足りない',0,'コックの手は35%で空いています。待っているのは食材です。'],
-  ['食材庫に棚札（索引）がなく、探すたびに全部の棚を見ている（インデックスがない）',1,'正解です。注文が10倍に増え、端から探すやり方では間に合わなくなりました。'],
-  ['道路が混んでいる',0,'道路はいつも通りです。'],
-  ['新しいバージョンの不具合',0,'最近の変更はありません。']],
- fix:[
-  ['よく探す「会員番号」に棚札をつける（インデックスを作る）',1,'正解です。棚札を見ればすぐ場所がわかり、0.02秒に戻りました。'],
-  ['古い注文を全部捨てる',0,'お客さんの大切な記録が消えてしまいます。'],
-  ['厨房（Webサーバー）を増やす',0,'待たされているのは食材庫なので、厨房を増やしても速くなりません。'],
-  ['食材庫を再起動する',0,'一瞬は落ち着いても、探し方が同じなのですぐ遅くなります。']],
- ex:['お店が繁盛して食材（注文）が10倍に増えたのに、棚札がないまま端から探していました。よく探す会員番号に棚札をつけて、すぐ取り出せるようにしました。',
-  'データが増えて、データベースの検索が遅くなりました。インデックス（索引）を作ると、全件を調べずに目的のデータへたどり着けます。',
-  '画面の応答時間（レスポンスタイム）だけでなく、データベースの応答時間とデータ量の伸びも見張ると、じわじわ遅くなる前に気づけます。'],
- terms:['index','resp']},
-{id:'i5',name:'店にたどり着けないお客さん',sub:'住所録の設定ミス',time:'10:20',
- alarm:'来店数がいつもの1/10に急減',
- voice:['「お店のページが『見つかりません』と出る。友だちは開けるらしい」','SNSへの書き込み'],
- hot:['dns','road'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','5%',5,1],['作業台の広さ（メモリ）','40%',40,0]],n:'暇すぎます。お客さんが来ないのも異常のサインです。'},
-  pantry:{m:[['取り出しの速さ','0.02秒',8,0]],n:'食材庫はいつも通りです。'},
-  road:{m:[['来店数（アクセス数）','毎分60（いつもの1/10）',10,1],['道路の混み具合（回線）','5%',5,0],['エラーになった注文','0%',0,0]],n:'たどり着いたお客さんには、ちゃんと料理を出せています。'},
-  log:{l:[['10:15','来店記録が急に減る',1],['','厨房のエラーはありません',0]]},
-  change:{l:[['10:10','担当者が地図の住所録（DNS）を変更：引っ越し先の新しい番地（IPアドレス）に書き換え',1],['','新しい店舗はまだ準備中',1]]}
- },
- cause:[
-  ['厨房が止まった',0,'たどり着いたお客さんには料理を出せています。'],
-  ['住所録（DNS）に、まだ準備中の新しい番地が登録された',1,'正解です。住所録を書き換えた5分後から来店が減っています。住所録が新しくなったお客さんから、準備中の空き店舗に案内されています。'],
-  ['営業許可証の期限切れ（証明書切れ）',0,'それなら「見つかりません」ではなく、入口で警告が出ます。'],
-  ['食材庫の故障',0,'食材庫はいつも通りです。']],
- fix:[
-  ['厨房を再起動する',0,'厨房は元気です。お客さんが別の番地に向かっています。'],
-  ['住所録を元の番地に戻し、引っ越しは新しい店の準備ができてから切り替える',1,'正解です。住所録の書き換えは、全国に行き渡るまで時間がかかることもあるので、切り替えは計画的に行います。'],
-  ['道路を広げる（回線を太くする）',0,'道路は空いています。'],
-  ['チラシを配り直す',0,'チラシの店の名前は正しく、問題は名前から番地を引く住所録の方です。']],
- ex:['引っ越しの準備中に、地図の住所録を先に新しい番地へ書き換えてしまいました。お客さんは空き店舗に向かい、迷子になっていました。住所録を元に戻して解決しました。',
-  'DNSの設定を誤って、まだ動いていないサーバーのIPアドレスを登録していました。サーバー自体は正常なのに、利用者が届かない典型的なケースです。',
-  'お店の中の計器が正常でも、外から届かないことがあります。お客さんの目線で外から定期的にアクセスして確かめる「外形監視」が効きます。'],
- terms:['ip','synth']},
-{id:'i6',name:'朝から注文がゼロ',sub:'証明書の期限切れ',time:'09:15',
- alarm:'朝9時から注文が0件',
- voice:['「『この接続ではプライバシーが保護されません』と警告が出て怖い」','お問い合わせの電話'],
- hot:['door'],
- src:{
-  kitchen:{m:[['コックの手（CPU）','4%',4,0],['作業台の広さ（メモリ）','40%',40,0]],n:'厨房は暇です。'},
-  pantry:{m:[['取り出しの速さ','0.02秒',8,0]],n:'食材庫はいつも通りです。'},
-  road:{m:[['入口まで来たお客さん','いつもの3割',30,1],['店内に入ったお客さん','0人',0,1]],n:'お客さんは入口まで来て、そこで引き返しています。'},
-  log:{l:[['00:00','入口の接続に失敗：証明書の有効期限が切れています',1],['','証明書の有効期限：昨日まで',1]]},
-  change:{l:[['','最近の変更はありません',0],['1年前','担当者が手作業で証明書を更新',1]]}
- },
- cause:[
-  ['住所録の設定ミス',0,'お客さんは入口までは来られています。'],
-  ['営業許可証（サーバー証明書）の期限が切れ、入口で「怪しい店」と警告が出ている',1,'正解です。0時に期限が切れ、ブラウザがお客さんに警告を出しています。'],
-  ['悪い人に乗っ取られた',0,'業務日誌に怪しい記録はなく、原因は証明書の期限です。'],
-  ['食材庫の故障',0,'食材庫はいつも通りです。']],
- fix:[
-  ['お客さんに「警告は無視して入って」と案内する',0,'警告を無視する癖をつけると、本物の偽サイトにだまされやすくなります。'],
-  ['証明書を更新して入口に付け直し、次からは自動更新と期限前の警報を設定する',1,'正解です。すぐに注文が戻りました。'],
-  ['厨房を増やす',0,'厨房は暇です。'],
-  ['店をしばらく閉める',0,'更新すればすぐ開けられます。']],
- ex:['1年ごとに更新が必要な営業許可証を、うっかり切らしてしまいました。お客さんは入口で「この店は怪しいかも」と警告され、入るのをやめていました。許可証を更新し、次からは自動で更新するようにしました。',
-  'SSL/TLSのサーバー証明書の有効期限が切れ、ブラウザが警告を出していました。サーバーもネットワークも正常なのに売上が止まる、気づきにくい障害です。',
-  '証明書の期限を監視し、30日前に警報を鳴らします。手作業の更新は忘れやすいので、自動更新にしておくと安心です。'],
- terms:['cert']}
+/* ========== シナリオ定義 ========== */
+const SALE_RPS=t=>t<5?380:t<10?380+(t-5)*230:1520;
+const NORMAL=v=>()=>v;
+const SC=[
+{id:'sale',name:'正午のタイムセール',lv:1,start:'11:52',par:12,
+ page:'web-01 CPU使用率が高い状態が続いています',
+ story:'今日の12:00からタイムセールが始まります。マーケティングチームからは「いつもの4倍くらい来るかも」と聞いています。自動スケールはコスト削減のため先月オフにされました。',
+ rps:SALE_RPS,
+ init(s){},
+ ok(s){return s.pool().every(w=>w.cpu<85)},
+ cause:'タイムセールでアクセスが通常の約4倍（毎秒約1,500リクエスト）になり、Webサーバー2台ではCPUが足りなくなりました。処理しきれないリクエストが待たされ、タイムアウトと5xxエラーになりました。',
+ ideal:['status と top で、CPUが張り付いているのがWebサーバーだけで、DBには余裕があることを確かめる','アクセス数の伸び方から必要な台数を見積もり、scale web 4 で一気に増やす（1台ずつだと間に合わない）','新しいサーバーが入るまでの数分は5xxが出るので、早めの判断ほど被害が小さい'],
+ learn:['キャンペーンの予定はインフラ担当と事前に共有し、前もって増やしておく（キャパシティプランニング）','自動スケールを止めるなら、代わりの手順書と担当を決めておく'],
+ hints:['ボトルネックはどこでしょう。status で全台のCPUを見比べ、DBにも余裕があるか確かめましょう。','Webサーバーの台数が足りません。毎秒1,500リクエストなら4台あると安全です。scale web 4 を試しましょう。']},
+{id:'deploy',name:'リリース直後の5xx',lv:1,start:'14:00',par:8,
+ page:'5xxエラー率が2%を超えました',
+ story:'午後の定期リリースの日です。開発チームのCIが自動で本番に新しいバージョンを出します。あなたはオンコール当番として待機中です。',
+ rps:NORMAL(420),
+ init(s){s.deploys=[['12/14 16:10','2.13.4','ci-bot','クーポン画面の文言修正']]},
+ tick(s){if(s.t===3){s.app.prev=s.app.ver;s.app.ver='2.14.0';s.app.bug=true;s.deploys.unshift([s.clock(),'2.14.0','ci-bot','クーポンの併用ルールを変更']);s.ev('デプロイ','ci-bot が 2.14.0 を本番に公開')}},
+ ok(s){return !s.app.bug},
+ cause:'14:03に公開された 2.14.0 に、クーポンを使わない注文でエラーになる不具合がありました。注文確定の約9%が500エラーになっていました。',
+ ideal:['アラートの時刻とデプロイ履歴（deploys）を並べ、直前に変更があったことに気づく','logs web-01 でエラーの中身が新バージョンのコードから出ていることを確かめる','原因の修正を待たず、まず rollback で前のバージョンに戻してから開発チームに渡す'],
+ learn:['障害の多くは変更の直後に起きる。まず「最近何が変わったか」を見る','一部の利用者だけに先に出すカナリアリリースなら、被害を小さく抑えられる'],
+ hints:['エラーが出始めた時刻の直前に何が起きたでしょう。deploys を見てみましょう。','新しいバージョンが原因なら、まず rollback で戻すのが定石です。']},
+{id:'disk',name:'じわじわ埋まるディスク',lv:2,start:'21:30',par:14,
+ page:'web-02 ディスク使用率が85%を超えました',
+ story:'夜の当番です。夕方、開発者が本番の不具合を調べるためにログを詳しく出す設定に変えたまま帰ったようです。今のところ障害は起きていません。',
+ rps:NORMAL(360),
+ init(s){s.app.log='debug';s.cfg.unshift(['18:05','log_level を info → debug に変更（調査のため）','dev-tanaka']);s.webs[0].disk=72;s.webs[1].disk=80},
+ ok(s){return s.app.log==='info'&&s.webs.every(w=>w.disk<80)},
+ cause:'調査用にログの出力レベルが debug のままになっていて、1分に約1GBずつログが増え続けました。ディスクが100%になったサーバーは注文を書き込めず、ヘルスチェックに落ちてロードバランサーから外れました。',
+ ideal:['df と du でディスクを埋めているのが /var/log のアプリのログだと突き止める','config で log_level が debug のままなのに気づき、config log_level info で増え方を止める','logrotate web-02 などで古いログを圧縮して空きを作る（止めずに消すだけだと、また埋まる）'],
+ learn:['ディスクは「今の使用率」より「増える速さ」で見る。満杯までの残り時間で警報を出すとよい','一時的な設定変更には戻す期限と担当を決めておく'],
+ hints:['何がディスクを埋めているでしょう。du web-02 で大きいファイルを見てみましょう。','ログの出力レベルが debug のままです。config log_level info で止め、logrotate で空きを作りましょう。']},
+{id:'leak',name:'深夜のメモリリーク',lv:2,start:'03:10',par:14,
+ page:'web-01 メモリ使用率が90%を超えました',
+ story:'深夜3時、呼び出しで起こされました。昨日の夕方に新しいバージョンが出ています。夜はアクセスが少ないはずの時間帯です。',
+ rps:NORMAL(180),
+ init(s){s.app.ver='2.14.1';s.app.prev='2.14.0';s.app.leak=true;s.deploys=[['12/14 17:00','2.14.1','ci-bot','商品画像のキャッシュ処理を追加'],['12/13 15:20','2.14.0','ci-bot','クーポンの併用ルールを変更']];s.webs[0].mem=86;s.webs[1].mem=79},
+ ok(s){return !s.app.leak},
+ cause:'2.14.1 で追加された画像キャッシュが、使い終わったデータを解放しない作りでした（メモリリーク）。メモリが100%に達するとOSがアプリを強制終了し（OOM Killer）、再起動の間リクエストが失敗していました。',
+ ideal:['top でメモリが時間とともに増え続けているのを確認し、logs で OOM による強制終了の記録を見つける','応急処置として restart web-01 などでメモリを戻す。同時に全台を再起動しない','デプロイ履歴から増え始めと 2.14.1 の公開が重なることに気づき、rollback で根本の原因を外す'],
+ learn:['再起動は応急処置で、また同じことが起きる。原因を外すまでが対応','メモリは使用率より右肩上がりの傾きを監視する'],
+ hints:['メモリはいつから増えているでしょう。deploys と logs web-01 を見比べましょう。','再起動しても時間がたつとまた増えます。原因のバージョンを rollback で外しましょう。']},
+{id:'db',name:'遅くなる注文履歴',lv:3,start:'10:20',par:16,
+ page:'API p95レイテンシが1秒を超えました',
+ story:'朝9時のリリースで「注文履歴」画面が新しくなりました。そこから少しずつ遅くなっているという声がサポートに届き始めています。',
+ rps:NORMAL(450),
+ init(s){s.app.ver='2.15.0';s.app.prev='2.14.1';s.app.q=true;s.idx['orders.customer_id']=false;s.deploys=[['12/15 09:00','2.15.0','ci-bot','注文履歴を会員ごとに表示'],['12/14 17:00','2.14.1','ci-bot','商品画像のキャッシュ処理を追加']]},
+ ok(s){return !s.app.q||s.idx['orders.customer_id']===true},
+ cause:'2.15.0 で追加された「会員ごとの注文履歴」の検索で、orders テーブルの customer_id にインデックスがなく、340万件を毎回端から読んでいました（Seq Scan）。DBのCPUが上がり続け、最後は接続数の上限に達しました。',
+ ideal:['Webサーバーには余裕があり、待っているのはDBだと status と top で見抜く','db slow で遅いクエリと「Seq Scan」を見つけ、どの列で検索しているかを読む','db index orders customer_id でインデックスを作る（または rollback で新機能を外す）。Webを増やしても速くならない'],
+ learn:['新しい検索を追加するときは、実行計画とインデックスをレビューする','データ量が増えると、昨日まで速かったクエリが急に遅くなる'],
+ hints:['遅いのはWebでしょうか、DBでしょうか。top db-01 と db slow を見てみましょう。','orders を customer_id で検索しているのにインデックスがありません。db index orders customer_id で作れます。']},
+{id:'cert',name:'真夜中の証明書',lv:2,start:'23:52',par:10,
+ page:'外形監視: shop.example.com のTLS接続に失敗',
+ story:'週末の夜の当番です。引き継ぎメモには「特になし」とあります。ただ、ダッシュボードの隅に前からずっと警告が1つ出ています。',
+ rps:t=>t<8?260:250,
+ init(s){s.cert={exp:8,renewed:false};s.lb.cert='old'},
+ ok(s){return s.lb.cert==='new'},
+ cause:'サーバー証明書の有効期限が0時に切れ、ブラウザが警告を出して利用者が入れなくなりました。サーバーの中の数字はむしろ暇に見えるため、外から確かめる監視（外形監視）と注文数でしか気づけない障害です。',
+ ideal:['ずっと出ている CertExpiring の警告を放置せず、cert で期限を確かめる','cert renew で新しい証明書を取り、reload lb でロードバランサーに読み込ませる（ファイルを置いただけでは反映されない）','期限が切れる前に済ませれば、障害そのものを防げた'],
+ learn:['証明書は自動更新にし、30日前と7日前に警報を出す','「いつも出ている警告」は誰も見なくなる。鳴り続ける警報は直すか消す'],
+ hints:['中の数字は正常でも、外からは入れていません。curl と cert を試しましょう。','cert renew で更新し、reload lb で反映させましょう。']},
+{id:'bot',name:'謎のアクセス急増',lv:3,start:'16:05',par:12,
+ page:'web-01 CPU使用率が高い状態が続いています',
+ story:'夕方の平日。キャンペーンの予定はありません。なのに、アクセス数が急に増え始めました。',
+ rps:NORMAL(400),
+ init(s){},
+ tick(s){if(s.t===3){s.atk={cidr:'198.51.100.0/24',rps:2300};s.ev('観測','外部からのアクセスが急増し始める')}},
+ ok(s){return !s.atk||s.lb.block.includes('198.51.100.0/24')||s.lb.rl},
+ cause:'198.51.100.0/24 からのボットが、商品検索APIに毎秒約2,300回アクセスしていました（スクレイピング）。検索は重い処理のため、WebだけでなくDBのCPUも上がりました。',
+ ideal:['scale を急ぐ前に、logs lb でどこからのアクセスが増えたかを見る','特定のアドレス帯からの検索が大半だと突き止め、block 198.51.100.0/24 で遮断する（または ratelimit on）','Webを増やしてもDBが詰まるので解決せず、費用だけかかる'],
+ learn:['アクセス急増が「本物のお客さん」か必ず確かめる。注文数が増えていないのが手がかり','WAFやレート制限を前もって入れておく'],
+ hints:['アクセスは増えているのに注文数は増えていません。logs lb でアクセス元を見てみましょう。','198.51.100.0/24 からのアクセスが大半です。block 198.51.100.0/24 で遮断できます。']}
 ];
-const STAGES=[BUILD,...INC.map(s=>({...s,kind:'inc'}))];
 
-const TERMS={
- server:['サーバー','厨房','注文（リクエスト）を受けて料理（画面やデータ）を作るコンピューター。','build'],
- cloud:['クラウド','レンタルキッチン','使う分だけ借りられるサーバー。すぐ増やせて、使った分だけ払う。','build'],
- onprem:['オンプレミス','自前の厨房','会社が自分でサーバーを買って置くやり方。自由がきくが時間とお金がかかる。','build'],
- db:['データベース','食材庫','注文や会員などの情報を整理してしまい、すぐ取り出せるようにする仕組み。','build'],
- dns:['ドメインとDNS','店の名前と地図の住所録','覚えやすい名前（ドメイン）を、コンピューターの番地（IPアドレス）に変える仕組み。','build'],
- https:['HTTPS','鍵付きの入口','通信を暗号にして、途中で盗み見や書き換えをされないようにする仕組み。','build'],
- mon:['監視とアラート','計器盤と警報ベル','サーバーなどの状態を見張り、おかしな値になったら知らせる仕組み。','build'],
- log:['ログ','業務日誌','いつ何が起きたかの記録。障害の原因を探す手がかりになる。','build'],
- cpu:['CPU','コックの手','計算をする部品。使用率が100%に近いと処理が追いつかない。','i1'],
- scale:['スケールアウト','厨房を増やす','サーバーの台数を増やして、たくさんの処理をこなせるようにすること。','i1'],
- lb:['ロードバランサー','入口の案内係','たくさんのアクセスを、複数のサーバーに振り分ける仕組み。','i1'],
- storage:['ストレージ（ディスク）','棚','データやログを置いておく場所。満杯になると書き込めなくなる。','i2'],
- rotate:['ログローテーション','古い日誌の片付け','古いログを決まった期間で圧縮・削除し、ディスクがあふれないようにする設定。','i2'],
- deploy:['デプロイ','新メニューを出す','新しいプログラムを本番の環境に出すこと。','i3'],
- rollback:['ロールバック','前のレシピに戻す','不具合が出たとき、前のバージョンに戻すこと。','i3'],
- index:['インデックス','棚札','データの索引。全件を調べずに、目的のデータへすぐたどり着ける。','i4'],
- resp:['レスポンスタイム','料理が出るまでの時間','操作してから結果が返ってくるまでの時間。利用者の体感に直結する。','i4'],
- ip:['IPアドレス','番地','ネットワーク上の住所を表す数字。DNSが名前からこれを引く。','i5'],
- synth:['外形監視','お客さん目線の見回り','外から利用者と同じようにアクセスして、正しく使えるかを定期的に確かめる監視。','i5'],
- cert:['サーバー証明書','営業許可証','サイトが本物であることを示し、HTTPSの鍵の役目もする。期限がある。','i6']
-};
+const HELP=[
+['status','全サーバーの状態一覧'],['alerts','いま鳴っているアラート'],['top <host>','CPU・メモリと重いプロセス'],['df <host>','ディスクの使用率'],['du <host>','ディスクを使っている大きいファイル'],['logs <host>','直近のログ（lb / web-01 / db-01 など）'],['deploys','デプロイ履歴'],['config','アプリの設定と変更履歴'],['curl','外から shop.example.com を試す'],['dig','DNSの答えを見る'],['cert','証明書の期限を見る'],['db slow','遅いクエリ'],['db conns','DBの接続数'],
+['scale web <n>','Webサーバーを n 台にする（2〜6）'],['restart <host>','サービスを再起動'],['rollback','アプリを一つ前のバージョンに戻す'],['config log_level <info|debug>','ログの出力レベルを変える'],['logrotate <host>','古いログを圧縮して空きを作る'],['db index <table> <column>','インデックスを作る'],['cert renew','証明書を更新'],['reload lb','ロードバランサーの設定を読み直す'],['block <cidr>','アドレス帯からのアクセスを遮断'],['ratelimit on|off','1つのアドレスからの回数を制限'],['hint','ヒント（評価が少し下がります）'],['clear','画面を消す']];
 
-let st={done:{},cur:null,run:null};
-const KEY='itops-restaurant-v1';
-const app=document.getElementById('app');
+/* ========== シミュレーション ========== */
+let S=null;let timer=null;let sel=null;let view='home';let cur=null;let lastPM=null;
+const KEY='oncall-sim-v1';
+let rec={};try{rec=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){rec={}}
+function saveRec(){try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a)=>1+(Math.random()-.5)*a;
+const BUDGET=43.2;
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function stars(n){let s='';for(let i=1;i<=3;i++)s+=i<=n?'★':'<i>★</i>';return '<span class="stars" aria-label="星'+n+'つ">'+s+'</span>'}
-function stage(id){return STAGES.find(s=>s.id===id)}
-function unlocked(i){return i===0||!!st.done[STAGES[i-1].id]}
-
-function scene(o){
- o=o||{};
- const built=o.built||PARTS;const hot=o.hot||[];
- const cls=p=>'part'+(built.includes(p)?'':' dim')+(hot.includes(p)?' hot':'');
- const extra=!!st.done.i1;
- const tag=(x,y,w,a,b)=>'<g class="tag"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="46" rx="10"/><text x="'+(x+10)+'" y="'+(y+20)+'">'+a+'</text><text class="s" x="'+(x+10)+'" y="'+(y+39)+'">'+b+'</text></g>';
- const cook=(x,c)=>'<g transform="translate('+x+',0)"><ellipse cx="0" cy="338" rx="24" ry="5" fill="#000" opacity=".18"/><rect x="-16" y="276" width="32" height="58" rx="10" fill="#fff" stroke="#c9beb3"/><circle cx="0" cy="262" r="15" fill="#f2c9a5"/><path d="M-15 252 q0-22 15-22 q15 0 15 22z" fill="#fff" stroke="#c9beb3"/><circle cx="-5" cy="262" r="2" fill="#333"/><circle cx="5" cy="262" r="2" fill="#333"/><rect x="-16" y="300" width="32" height="6" fill="'+c+'"/></g>';
- return '<svg class="sc" viewBox="0 0 800 460" role="img" aria-label="出前レストランの断面図。道路、住所録、入口、案内係、厨房、計器盤、食材庫、棚が描かれている">'
- +'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ea"/><stop offset="1" stop-color="#e4f4fa"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeedd"/><stop offset="1" stop-color="#f1dcc3"/></linearGradient></defs>'
- +'<rect width="800" height="460" fill="url(#sky)"/>'
- +'<circle cx="70" cy="62" r="30" fill="#fff4c2"/>'
- +'<path d="M0 360 q120-40 240-10 t280 0 t280-10 V400 H0z" fill="#b9dcc0" opacity=".7"/>'
- // building
- +'<rect x="150" y="70" width="620" height="320" fill="url(#wall)" stroke="#7a5a42" stroke-width="3"/>'
- +'<rect x="140" y="44" width="640" height="38" rx="6" fill="#d63f2a"/>'
- +'<text x="460" y="71" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="22" fill="#fff">出前レストラン</text>'
- +'<line x1="330" y1="82" x2="330" y2="390" stroke="#7a5a42" stroke-width="3"/><line x1="590" y1="82" x2="590" y2="390" stroke="#7a5a42" stroke-width="3"/><line x1="590" y1="236" x2="770" y2="236" stroke="#7a5a42" stroke-width="3"/>'
- // road
- +'<g id="p-road" class="'+cls('road')+'"><rect x="0" y="390" width="800" height="70" fill="#4d525a"/><path d="M0 425 H800" stroke="#f4f0e6" stroke-width="4" stroke-dasharray="26 18"/>'
- +'<g transform="translate(250,388)"><ellipse cx="22" cy="40" rx="30" ry="5" fill="#000" opacity=".25"/><circle cx="0" cy="30" r="10" fill="#222"/><circle cx="46" cy="30" r="10" fill="#222"/><path d="M-4 24 h40 l10-14 h-14 l-6 14" fill="#d63f2a"/><rect x="-10" y="-2" width="26" height="22" rx="4" fill="#ffc23d"/><circle cx="34" cy="0" r="9" fill="#f2c9a5"/><path d="M25-2 q9-14 18 0z" fill="#d63f2a"/></g>'
- +'<rect class="hl" x="4" y="392" width="792" height="64"/>'+tag(520,402,230,'道路','ネットワーク')+'</g>'
- // dns signpost
- +'<g id="p-dns" class="'+cls('dns')+'"><rect x="66" y="200" width="8" height="190" fill="#7a5a42"/><rect x="14" y="196" width="112" height="76" rx="8" fill="#fff" stroke="#7a5a42" stroke-width="3"/><path d="M28 214 h84 M28 232 h60 M28 250 h72" stroke="#22719a" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="248" r="7" fill="#d63f2a"/>'
- +'<g transform="translate(100,330)"><ellipse cx="0" cy="58" rx="18" ry="4" fill="#000" opacity=".2"/><rect x="-12" y="10" width="24" height="46" rx="9" fill="#22719a"/><circle cx="0" cy="0" r="12" fill="#f2c9a5"/><path d="M-12-2 q0-16 12-16 q12 0 12 16 q-6-6-12-6 q-6 0-12 6z" fill="#3b2a20"/><rect x="10" y="18" width="10" height="16" rx="2" fill="#333"/></g>'
- +'<rect class="hl" x="8" y="190" width="124" height="88"/>'+tag(8,140,130,'住所録','DNS')+'</g>'
- // door
- +'<g id="p-door" class="'+cls('door')+'"><rect x="168" y="250" width="66" height="140" rx="4" fill="#a8693f" stroke="#7a5a42" stroke-width="3"/><rect x="178" y="262" width="46" height="50" rx="3" fill="#cfe9f4"/><circle cx="222" cy="330" r="5" fill="#ffc23d"/><path d="M196 330 v-8 a5 5 0 0 1 10 0 v8" fill="none" stroke="#333" stroke-width="3"/><rect x="193" y="329" width="16" height="13" rx="2" fill="#333"/>'
- +'<rect x="250" y="160" width="62" height="48" rx="3" fill="#fff" stroke="#c49a2c" stroke-width="4"/><path d="M260 176 h42 M260 188 h30" stroke="#9a8a7a" stroke-width="3"/><circle cx="298" cy="198" r="7" fill="#d63f2a"/>'
- +'<rect class="hl" x="160" y="152" width="160" height="244"/>'+tag(160,96,160,'鍵付きの入口','HTTPSと証明書')+'</g>'
- // lb
- +'<g id="p-lb" class="'+(extra?cls('lb'):'part dim')+'"><g transform="translate(280,0)"><ellipse cx="0" cy="388" rx="20" ry="4" fill="#000" opacity=".2"/><rect x="-14" y="318" width="28" height="66" rx="10" fill="#d63f2a"/><circle cx="0" cy="302" r="14" fill="#f2c9a5"/><path d="M-14 300 q0-18 14-18 q14 0 14 18z" fill="#3b2a20"/><path d="M14 330 l26-12" stroke="#f2c9a5" stroke-width="8" stroke-linecap="round"/></g>'
- +'<rect class="hl" x="252" y="278" width="62" height="114"/>'+tag(236,226,92,'案内係','LB')+'</g>'
- // kitchen
- +'<g id="p-kitchen" class="'+cls('kitchen')+'"><rect x="342" y="336" width="236" height="52" fill="#9aa3ad" stroke="#6b737c" stroke-width="2"/><rect x="342" y="330" width="236" height="10" fill="#c4ccd4"/><circle cx="392" cy="334" r="10" fill="#333"/><circle cx="452" cy="334" r="10" fill="#333"/><circle cx="512" cy="334" r="10" fill="#333"/><path d="M380 318 q6-12 0-22 M452 316 q6-12 0-22" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>'
- +cook(380,'#d63f2a')+cook(460,'#22719a')+(extra?cook(540,'#ffc23d'):'')
- +'<rect class="hl" x="338" y="166" width="246" height="226"/>'+tag(344,172,170,'厨房','サーバー（クラウド）')+'</g>'
- // monitor
- +'<g id="p-monitor" class="'+cls('monitor')+'"><rect x="350" y="94" width="186" height="62" rx="8" fill="#2b2f36"/>'
- +[384,442,500].map((x,i)=>'<circle cx="'+x+'" cy="125" r="22" fill="#f4f0e6"/><path d="M'+(x-16)+' 128 a16 16 0 0 1 32 0" fill="none" stroke="#22719a" stroke-width="4"/><line x1="'+x+'" y1="128" x2="'+(x+(i===0&&hot.length?14:-8))+'" y2="'+(i===0&&hot.length?118:114)+'" stroke="#d63f2a" stroke-width="3"/>').join('')
- +'<g class="'+(o.ring?'ring':'')+'"><path d="M622 80 q13-10 26 0 l4 26 h-34z" fill="#ffc23d" stroke="#8a6200" stroke-width="2"/><circle cx="635" cy="110" r="4" fill="#8a6200"/></g>'
- +'<rect class="hl" x="344" y="88" width="316" height="74"/>'+tag(542,118,112,'計器盤','監視')+'</g>'
- // pantry
- +'<g id="p-pantry" class="'+cls('pantry')+'"><rect x="606" y="132" width="150" height="96" fill="#c69563" stroke="#7a5a42" stroke-width="2"/><path d="M606 162 h150 M606 194 h150" stroke="#7a5a42" stroke-width="3"/>'
- +[0,1,2].map(r=>[0,1,2,3,4].map(c=>'<rect x="'+(614+c*28)+'" y="'+(138+r*32)+'" width="20" height="22" rx="4" fill="'+['#e9533d','#f5b83a','#7cb36b','#e9533d','#c2d7e8'][(c+r)%5]+'"/>').join('')).join('')
- +'<rect class="hl" x="600" y="126" width="162" height="106"/>'+tag(600,86,164,'食材庫','データベース')+'</g>'
- // shelf + log
- +'<g id="p-shelf" class="'+cls('shelf')+'"><rect x="606" y="256" width="96" height="128" fill="#b88554" stroke="#7a5a42" stroke-width="2"/><path d="M606 298 h96 M606 340 h96" stroke="#7a5a42" stroke-width="3"/>'
- +[0,1,2].map(r=>[0,1,2,3,4,5].map(c=>'<rect x="'+(611+c*15)+'" y="'+(264+r*42)+'" width="11" height="30" rx="2" fill="'+(c%2?'#5a7fa3':'#e8dcc8')+'"/>').join('')).join('')
- +'<rect x="712" y="340" width="50" height="44" fill="#9b6b42"/><rect x="716" y="326" width="40" height="16" rx="2" fill="#fff" stroke="#7a5a42" transform="rotate(-6 736 334)"/>'
- +'<rect class="hl" x="600" y="244" width="166" height="146"/>'+tag(660,250,104,'棚','ストレージ')+tag(660,284,104,'業務日誌','ログ')+'</g>'
- +'</svg>';
+function mkWeb(n){return {name:n,up:true,down:0,prov:0,cpu:30,mem:42,disk:41,fail:0,inPool:true}}
+function newSim(sc){
+ const s={sc,t:0,speed:1,paused:false,webs:[mkWeb('web-01'),mkWeb('web-02')],
+  db:{cpu:20,qms:4,conns:40,down:0},app:{ver:'2.13.4',prev:'2.13.3',log:'info',bug:false,leak:false,q:false},
+  lb:{block:[],rl:false,cert:'ok'},cert:null,atk:null,idx:{'orders.customer_id':true,'products.name':true},
+  deploys:[['12/14 16:10','2.13.4','ci-bot','クーポン画面の文言修正']],cfg:[['12/08','log_level = info','admin']],
+  pend:[],hist:{rps:[],p95:[],err:[],ord:[]},al:{},ev0:[],out:[],budget0:26,bad:0,lost:0,gain:0,cost:0,
+  start:null,ack:null,firstCmd:null,fixAt:null,streak:0,pre:0,burst:0,seq:0,done:false,hints:0,harm:[],acts:[],cmds:0,m:{}};
+ s.clock=()=>fmt(s.t);
+ function fmt(t){const [h,m]=sc.start.split(':').map(Number);const x=(h*60+m+t)%1440;return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+ s.fmt=fmt;
+ s.ev=(k,txt,cls)=>s.ev0.push({t:s.t,k,txt,cls:cls||''});
+ s.pool=()=>s.webs.filter(w=>w.inPool&&w.up&&!w.prov);
+ sc.init(s);
+ for(let i=0;i<12;i++){compute(s);pushHist(s,true)}
+ evalAlerts(s,true);
+ return s;
 }
 
+function compute(s){
+ const sc=s.sc,t=s.t;
+ const legit=sc.rps(t)*rnd(.06);
+ let atk=0;
+ if(s.atk){if(s.lb.block.includes(s.atk.cidr))atk=0;else if(s.lb.rl)atk=s.atk.rps*.04;else atk=s.atk.rps*rnd(.08)}
+ const certBad=s.cert&&t>=s.cert.exp&&s.lb.cert!=='new';
+ const served=legit*(certBad?.03:1);
+ const inc=served+atk;
+ // webs
+ const pool=s.pool();
+ let errW=0,errDisk=0;const n=pool.length;
+ const per=n?inc/n:0;
+ let maxRaw=0;
+ for(const w of s.webs){
+  if(!w.up||w.prov){w.cpu=w.prov?6:0;continue}
+  const share=w.inPool?per:0;
+  let raw=7+share*.135+(s.app.leak?w.mem*.05:0);
+  if(w.disk>=100)raw+=3;
+  w.raw=raw;w.cpu=clamp(raw*rnd(.04),1,100);
+  if(w.inPool)maxRaw=Math.max(maxRaw,raw);
+ }
+ let sat=0;
+ if(!n)sat=1;else{for(const w of pool){if(w.raw>100)sat+=(w.raw-100)/w.raw/n;if(w.disk>=100)errDisk+=1/n}}
+ // db
+ let dbcpu=10+legit*.022+atk*.035;
+ if(s.app.q&&!s.idx['orders.customer_id'])dbcpu+=Math.min(95,22+t*2.4);
+ dbcpu=clamp(dbcpu*rnd(.05),3,100);
+ if(s.db.down>0)dbcpu=0;
+ s.db.cpu=dbcpu;
+ let qms=4*(1+Math.pow(dbcpu/100,4)*25);
+ if(s.app.q&&!s.idx['orders.customer_id'])qms+=Math.min(2600,180+t*60);
+ s.db.qms=qms;
+ let errDb=0;
+ if(s.db.down>0)errDb=1;
+ else if(dbcpu>=97){errDb=.35;s.db.conns=200}else s.db.conns=Math.round(clamp(30+inc*.03+dbcpu*1.2,10,199));
+ const errBug=s.app.bug?.09:0;
+ let err=1-(1-sat)*(1-errDisk)*(1-errDb)*(1-errBug)*(1-(s.burst||0));
+ if(!n)err=1;
+ err=clamp(err,0,1);
+ const maxMem=Math.max(0,...pool.map(w=>w.mem));
+ let p95=85+Math.min(qms,3000)*1.6+(maxRaw>80?(Math.min(maxRaw,100)-80)*45:0)+(maxRaw>100?2400:0)+(maxMem>85?(maxMem-85)*55:0);
+ if(!n)p95=0;
+ p95*=rnd(.06);
+ const exp=sc.rps(t)*.3;
+ let conv=1;if(p95>2000)conv=.55;else if(p95>1000)conv=.8;
+ const ord=Math.max(0,served*.3*(1-err)*conv);
+ s.m={legit,atk,inc,err,p95,ord,exp,certBad,n};
+}
+function pushHist(s,init){const h=s.hist,m=s.m;h.rps.push(m.inc);h.p95.push(m.p95);h.err.push(m.err*100);h.ord.push(m.ord);for(const k in h)if(h[k].length>40)h[k].shift()}
+
+function tick(s){
+ if(s.done)return;
+ s.t++;s.burst=0;
+ const sc=s.sc;
+ // pending actions
+ for(const p of s.pend.filter(p=>p.at<=s.t)){p.fn();s.pend.splice(s.pend.indexOf(p),1)}
+ if(sc.tick)sc.tick(s);
+ // node dynamics
+ for(const w of s.webs){
+  if(w.prov){w.prov--;if(!w.prov){w.inPool=true;s.ev('対処',w.name+' がロードバランサーに入る');tout(s,'['+s.clock()+'] '+w.name+' の準備ができ、ロードバランサーに追加されました','g')}continue}
+  if(!w.up){w.down--;if(w.down<=0){w.up=true;w.mem=34;w.fail=0;w.inPool=true}continue}
+  const grow=s.app.log==='debug'?(w.name==='web-02'?1.55:1.05):.01;
+  w.disk=clamp(w.disk+grow*rnd(.2),0,100);
+  if(s.app.leak)w.mem=w.mem+(w.name==='web-01'?1.5:1.25)*rnd(.3);else w.mem+= (42-w.mem)*.2;
+  if(w.mem>=100){s.burst+=.6/Math.max(1,s.pool().length);w.up=false;w.down=2;w.mem=0;w.inPool=false;s.ev('障害',w.name+' のアプリがOOM Killerで強制終了','k');tout(s,'['+s.clock()+'] kernel: Out of memory: Killed process 2311 (shop-api) on '+w.name,'e')}
+  const healthy=w.disk<100;
+  if(!healthy){w.fail++;if(w.fail===2&&w.inPool){w.inPool=false;s.ev('障害',w.name+' がヘルスチェックに失敗しLBから外れる','k')}}else{w.fail=0;if(!w.inPool)w.inPool=true}
+ }
+ if(s.db.down>0)s.db.down--;
+ compute(s);pushHist(s);
+ const m=s.m;
+ // SLO & business
+ const bad=Math.max(m.err,m.certBad?.97:0);
+ s.bad+=bad;
+ s.lost+=Math.max(0,m.exp-m.ord);
+ const extra=s.webs.length-2;s.cost+=Math.max(0,extra)*3;
+ evalAlerts(s);
+ const act=Object.values(s.al).filter(a=>a.on);
+ if(s.start===null&&act.length)s.start=s.t;
+ const healthy=m.err<.01&&m.p95<800&&m.ord>=m.exp*.85&&!act.length&&sc.ok(s);
+ if(s.start!==null){
+  if(healthy){s.streak++;if(s.fixAt===null)s.fixAt=s.t}else{s.streak=0;s.fixAt=null}
+  if(s.streak>=5){finish(s,true);return}
+  if(s.t-s.start>=60){finish(s,false);return}
+ }else if(s.t>=20&&healthy){s.pre++;if(s.pre>=5){finish(s,true);return}}
+}
+
+const RULES=[
+ ['HighCPU','warn',s=>s.webs.filter(w=>w.up&&!w.prov&&w.cpu>85).map(w=>w.name),'CPU使用率 85%超',3],
+ ['HighErrorRate','crit',s=>s.m.err>.02?['api']:[],'5xxエラー率 2%超',2],
+ ['HighLatency','crit',s=>s.m.p95>1000?['api']:[],'p95レイテンシ 1秒超',2],
+ ['DiskFilling','warn',s=>s.webs.filter(w=>w.disk>85).map(w=>w.name),'ディスク使用率 85%超',1],
+ ['HighMemory','warn',s=>s.webs.filter(w=>w.up&&w.mem>90).map(w=>w.name),'メモリ使用率 90%超',1],
+ ['HostDown','crit',s=>s.webs.filter(w=>!w.up||(!w.inPool&&!w.prov)).map(w=>w.name),'ロードバランサーから外れている',1],
+ ['DBHighCPU','crit',s=>s.db.cpu>90?['db-01']:[],'DBのCPU使用率 90%超',2],
+ ['OrdersDrop','crit',s=>s.m.ord<s.m.exp*.5?['shop']:[],'注文数がいつもの半分未満',3],
+ ['SyntheticFail','crit',s=>s.m.certBad?['shop.example.com']:[],'外形監視: TLS接続に失敗',1],
+ ['CertExpiring','warn',s=>s.cert&&s.lb.cert!=='new'&&!s.m.certBad?['shop.example.com']:[],'証明書の期限まで1日未満',1]
+];
+function evalAlerts(s,init){
+ for(const [name,sv,f,desc,dur] of RULES){
+  const tg=f(s);
+  for(const k of Object.keys(s.al))if(s.al[k].name===name&&!tg.includes(s.al[k].tg)){if(s.al[k].on){s.al[k].on=false;s.ev('復旧',name+' '+s.al[k].tg+' 解消')}s.al[k].cnt=0}
+  for(const x of tg){
+   const id=name+':'+x;const a=s.al[id]||(s.al[id]={name,sv,tg:x,desc,cnt:0,on:false,since:0});
+   a.cnt++;
+   if(!a.on&&(a.cnt>=dur||init&&name==='CertExpiring')){a.on=true;a.since=s.t;if(!init){s.ev('アラート',name+' '+x+'（'+desc+'）',sv==='crit'?'k':'');beep()}else s.ev('アラート',name+' '+x+'（シフト開始時から）')}
+  }
+ }
+}
+function beep(){}
+
+function finish(s,ok){
+ s.done=true;stop();
+ const sc=s.sc;
+ const mttr=s.start===null?0:(s.fixAt!==null?s.fixAt:s.t)-s.start;
+ let rank='C';
+ if(ok){const p=sc.par;const score=(mttr<=p?3:mttr<=p*1.6?2:1)-(s.harm.length?1:0)-(s.hints>1?1:0)-(s.hints===1?0.5:0);rank=score>=3?'S':score>=2?'A':score>=1?'B':'C'}
+ const used=s.bad/BUDGET*100;
+ lastPM={sc,ok,mttr,rank,lost:Math.round(s.lost),yen:Math.round(s.lost)*4200,used,cost:s.cost,harm:s.harm.slice(),hints:s.hints,ev:s.ev0.slice(),acts:s.acts.slice(),ack:s.ack,start:s.start,firstCmd:s.firstCmd,fmt:s.fmt,cmds:s.cmds};
+ const order='SABC';const prev=rec[sc.id];
+ if(!prev||order.indexOf(rank)<order.indexOf(prev.rank)||(ok&&!prev.ok))rec[sc.id]={rank,ok,mttr};
+ saveRec();
+ view='pm';render();
+}
+
+/* ========== コマンド ========== */
+function tout(s,txt,cls){s.seq++;s.out.push([txt,cls||'']);if(s.out.length>400)s.out.splice(0,s.out.length-400)}
+function hostOf(s,h){if(!h)return null;if(h==='lb'||h==='lb-01')return 'lb';if(h==='db'||h==='db-01')return 'db';if(h==='cache'||h==='cache-01')return 'cache';return s.webs.find(w=>w.name===h)?h:null}
+function pct(v){return (Math.round(v*10)/10).toFixed(1).padStart(5)}
+function gb(p,tot){return (p/100*tot).toFixed(1)+'G'}
+
+function run(s,line){
+ line=line.trim();if(!line)return;
+ tout(s,'oncall@ops:~$ '+line,'c');
+ if(s.done)return;
+ s.cmds++;if(s.firstCmd===null){s.firstCmd=s.t}
+ const a=line.split(/\s+/);const c=a[0].toLowerCase();
+ const W=s.webs;
+ const P=(t,c2)=>tout(s,t,c2);
+ const need=()=>{P('使い方: '+c+' <host>   host: lb-01, '+W.map(w=>w.name).join(', ')+', db-01, cache-01','w')};
+ switch(c){
+ case 'help':HELP.forEach(([k,v])=>P(k.padEnd(28)+v));break;
+ case 'clear':s.out=[];s.seq++;break;
+ case 'hint':{const i=Math.min(s.hints,1);s.hints++;P('ヒント'+(i+1)+': '+s.sc.hints[i],'w');s.ev('ヒント','ヒント'+(i+1)+'を見た');break}
+ case 'status':{
+  P('HOST       ROLE    STATE        CPU    MEM   DISK  LB');
+  P('lb-01      lb      up         '+pct(8+s.m.inc*.004)+'% '+pct(31)+'% '+pct(38)+'%  -');
+  W.forEach(w=>{const st=w.prov?'provisioning':!w.up?'restarting':w.disk>=100?'degraded':'up';P(w.name.padEnd(11)+'app     '+st.padEnd(11)+pct(w.cpu)+'% '+pct(w.mem)+'% '+pct(w.disk)+'%  '+(w.prov?'-':w.inPool?'in':'OUT'),(!w.inPool&&!w.prov)||w.cpu>85||w.disk>85||w.mem>90?'w':'')});
+  P('db-01      db      '+(s.db.down?'restarting ':'up         ')+pct(s.db.cpu)+'% '+pct(64)+'% '+pct(57)+'%  -',s.db.cpu>85?'w':'');
+  P('cache-01   cache   up         '+pct(6+s.m.inc*.003)+'% '+pct(48)+'% '+pct(22)+'%  -');
+  P('');P('requests/s '+Math.round(s.m.inc)+'   5xx '+(s.m.err*100).toFixed(1)+'%   p95 '+Math.round(s.m.p95)+'ms   orders/min '+Math.round(s.m.ord),'m');
+  break}
+ case 'alerts':{const act=Object.values(s.al).filter(x=>x.on);if(!act.length)P('鳴っているアラートはありません','g');act.forEach(x=>P((x.sv==='crit'?'CRIT ':'WARN ')+x.name.padEnd(15)+x.tg.padEnd(18)+'since '+s.fmt(x.since)+'  '+x.desc,x.sv==='crit'?'e':'w'));break}
+ case 'ack':{s.ack=s.ack===null?s.t:s.ack;P('アラートを確認済みにしました（対応中）','g');break}
+ case 'top':{
+  const h=hostOf(s,a[1]);if(!h){need();break}
+  if(h==='lb'){P('top - '+s.clock()+'  load average: 0.31, 0.29, 0.30');P('  PID USER   %CPU %MEM COMMAND');P('  812 www     '+pct(6+s.m.inc*.004)+'  2.1 nginx: worker process');break}
+  if(h==='cache'){P('top - '+s.clock()+'  load average: 0.12, 0.10, 0.11');P('  PID USER   %CPU %MEM COMMAND');P('  640 cache   '+pct(4+s.m.inc*.003)+' 46.0 cache-server');break}
+  if(h==='db'){const d=s.db;P('top - '+s.clock()+'  load average: '+(d.cpu/12).toFixed(2)+', '+(d.cpu/13).toFixed(2)+', '+(d.cpu/15).toFixed(2));P('%Cpu(s): '+pct(d.cpu)+' us   MiB Mem: 32000 total, 20480 used');P('  PID USER     %CPU %MEM COMMAND');P(' 1402 postgres '+pct(d.cpu*.62)+'  3.1 postgres: app shop 10.0.1.11 SELECT',d.cpu>85?'w':'');P(' 1407 postgres '+pct(d.cpu*.3)+'  3.0 postgres: app shop 10.0.1.12 SELECT',d.cpu>85?'w':'');P('  900 postgres   1.2  1.0 postgres: checkpointer');P('connections: '+d.conns+' / 200',d.conns>=190?'e':'');break}
+  const w=W.find(x=>x.name===h);
+  if(w.prov){P(h+' はまだ準備中です','w');break}
+  if(!w.up){P('ssh: connect to host '+h+': サービス再起動中','e');break}
+  P('top - '+s.clock()+'  up 41 days,  load average: '+(w.cpu/25).toFixed(2)+', '+(w.cpu/27).toFixed(2)+', '+(w.cpu/30).toFixed(2));
+  P('%Cpu(s): '+pct(w.cpu)+' us    MiB Mem: 8000 total, '+Math.round(w.mem*80)+' used, '+Math.round(8000-w.mem*80)+' free',w.cpu>85||w.mem>90?'w':'');
+  P('  PID USER   %CPU %MEM     RES COMMAND');
+  P(' 2311 app   '+pct(w.cpu*.9)+' '+pct(w.mem*.92)+'  '+(w.mem*0.074).toFixed(1)+'g shop-api (version '+s.app.ver+')',w.cpu>85||w.mem>90?'w':'');
+  P('  704 root     0.7  0.4  31.2m metrics-agent');P('  611 root     0.3  0.2  18.0m log-shipper');
+  break}
+ case 'df':{
+  const h=hostOf(s,a[1]);if(!h){need();break}
+  const d=h==='db'?57:h==='lb'?38:h==='cache'?22:W.find(w=>w.name===h).disk;
+  P('Filesystem      Size  Used Avail Use% Mounted on');
+  P('/dev/nvme0n1p1   80G  '+gb(d,80).padStart(5)+' '+gb(100-d,80).padStart(5)+'  '+String(Math.round(d)).padStart(3)+'% /',d>85?'e':'');
+  P('tmpfs           3.9G     0  3.9G    0% /dev/shm');
+  break}
+ case 'du':{
+  const h=hostOf(s,a[1]);if(!h){need();break}
+  if(h==='db'||h==='lb'||h==='cache'){P('4.1G  /var/log');P('1.2G  /usr');break}
+  const w=W.find(x=>x.name===h);const lg=Math.max(.2,w.disk/100*80-30);
+  P('$ du -sh /var/log/* /opt/* | sort -rh | head','m');
+  P((lg*.86).toFixed(1).padStart(5)+'G  /var/log/shop-api/app.log',w.disk>80?'w':'');
+  P((lg*.14).toFixed(1).padStart(5)+'G  /var/log/shop-api/app.log.1');
+  P('  9.8G  /opt/shop-api');P('  1.1G  /var/log/journal');
+  break}
+ case 'logs':{
+  const h=hostOf(s,a[1]);if(!h){need();break}
+  logs(s,h,P);break}
+ case 'deploys':{P('TIME          VERSION  BY       CHANGE');s.deploys.forEach(d=>P(d[0].padEnd(13)+' '+d[1].padEnd(8)+' '+d[2].padEnd(8)+' '+d[3]));P('現在のバージョン: '+s.app.ver,'m');break}
+ case 'config':{
+  if(a[1]==='log_level'){
+   if(a[2]!=='info'&&a[2]!=='debug'){P('使い方: config log_level info|debug','w');break}
+   s.app.log=a[2];s.cfg.unshift([s.clock(),'log_level を '+a[2]+' に変更','oncall']);s.acts.push([s.t,'config log_level '+a[2]]);s.ev('対処','ログの出力レベルを '+a[2]+' に変更','f');P('全Webサーバーの log_level を '+a[2]+' にしました（再起動不要）','g');break}
+  P('shop-api config (全Webサーバー共通)');P('  log_level      = '+s.app.log,s.app.log==='debug'?'w':'');P('  db_pool_size   = 20');P('  autoscaling    = off');P('');P('変更履歴:','m');s.cfg.forEach(x=>P('  '+x[0].padEnd(8)+' '+x[1]+'  ('+x[2]+')','m'));break}
+ case 'curl':{
+  P('$ curl -sS -o /dev/null -w "%{http_code} %{time_total}s" https://shop.example.com/ （外部の監視拠点から）','m');
+  if(s.m.certBad){P('curl: (60) SSL certificate problem: certificate has expired','e');break}
+  if(!s.m.n){P('502 Bad Gateway','e');break}
+  const fail=Math.random()<s.m.err;P(fail?'503 '+(s.m.p95/1000*1.4).toFixed(2)+'s':'200 '+(s.m.p95/1000*.6).toFixed(2)+'s',fail?'e':s.m.p95>1000?'w':'g');break}
+ case 'dig':{P(';; ANSWER SECTION:');P('shop.example.com.   300  IN  A  203.0.113.10');P(';; 203.0.113.10 = lb-01','m');break}
+ case 'cert':{
+  if(a[1]==='renew'){
+   if(!s.cert){P('証明書の期限は残り213日です。更新は不要です','w');break}
+   if(s.cert.renewed){P('新しい証明書はもう発行済みです','w');break}
+   P('証明書を申請しています…','m');s.acts.push([s.t,'cert renew']);
+   s.pend.push({at:s.t+1,fn(){s.cert.renewed=true;tout(s,'['+s.clock()+'] 新しい証明書を /etc/ssl/shop.example.com.pem に保存しました（有効期限 90日）。反映するにはLBの設定を読み直してください','g');s.ev('対処','新しい証明書を発行','f')}});break}
+  P('$ openssl s_client -connect shop.example.com:443 | openssl x509 -noout -dates','m');
+  if(!s.cert){P('notAfter=2027-07-16 09:00:00 JST  (残り213日)','g');break}
+  if(s.lb.cert==='new'){P('notAfter=2027-03-15 23:59:59 JST  (残り90日)','g');break}
+  const left=s.cert.exp-s.t;P('notAfter=2026-12-16 00:00:00 JST  '+(left>0?'(残り'+left+'分)':'(期限切れ)'),'e');
+  if(s.cert.renewed)P('/etc/ssl/ に新しい証明書がありますが、LBはまだ古い証明書を使っています','w');break}
+ case 'reload':{
+  if(a[1]!=='lb'&&a[1]!=='lb-01'){P('使い方: reload lb','w');break}
+  s.acts.push([s.t,'reload lb']);
+  if(s.cert&&s.cert.renewed&&s.lb.cert!=='new'){s.lb.cert='new';s.ev('対処','LBが新しい証明書を読み込む','f');P('nginx: configuration reloaded（新しい証明書を読み込みました）','g')}else P('nginx: configuration reloaded（変更はありません）');break}
+ case 'scale':{
+  const n=parseInt(a[2],10);if(a[1]!=='web'||!(n>=2&&n<=6)){P('使い方: scale web <2〜6>','w');break}
+  const curN=W.length;s.acts.push([s.t,'scale web '+n]);
+  if(n>curN){for(let i=curN+1;i<=n;i++){const w=mkWeb('web-0'+i);w.prov=3;w.inPool=false;w.mem=30;w.disk=20;W.push(w)}P('Webサーバーを '+(n-curN)+' 台追加しています（約3分）','g');s.ev('対処','Webサーバーを '+n+' 台に増やす指示','f')}
+  else if(n<curN){W.splice(n);P('Webサーバーを '+n+' 台に減らしました','g');s.ev('対処','Webサーバーを '+n+' 台に減らす')}
+  else P('すでに '+n+' 台です');
+  if(n>curN&&(s.sc.id==='db'||s.sc.id==='cert'||s.sc.id==='disk'||s.sc.id==='deploy'||s.sc.id==='leak'))s.harm.push('Webサーバーを増やしたが、今回の原因には効かず費用だけかかった');
+  break}
+ case 'restart':{
+  const h=hostOf(s,a[1]);if(!h){need();break}
+  s.acts.push([s.t,'restart '+a[1]]);
+  if(h==='db'){s.db.down=2;s.harm.push('本番DBを再起動し、2分間すべての注文が止まった');s.ev('対処','DBを再起動（全面停止）','k');P('postgres を再起動しています… 接続中の処理はすべて切断されます','e');break}
+  if(h==='lb'){P('nginx を再起動しました（数秒の瞬断）','w');s.ev('対処','LBを再起動');break}
+  if(h==='cache'){P('cache-server を再起動しました。キャッシュが空になり、しばらくDBの負荷が上がります','w');s.ev('対処','キャッシュを再起動');break}
+  const w=W.find(x=>x.name===h);if(w.prov||!w.up){P(h+' はすでに起動中です','w');break}
+  const others=W.filter(x=>x!==w&&x.up&&!x.prov).length;
+  s.burst+=.25/Math.max(1,s.pool().length);compute(s);
+  w.up=false;w.down=1;w.inPool=false;w.mem=0;
+  if(!others){s.harm.push('稼働中のWebサーバーを全部同時に再起動し、サービスが止まった');s.ev('対処',h+' を再起動（稼働中の全台が停止）','k')}else s.ev('対処',h+' を再起動','f');
+  P('shop-api を再起動しています（'+h+' は約1分ロードバランサーから外れます）','g');break}
+ case 'rollback':{
+  s.acts.push([s.t,'rollback']);
+  if(s.app.ver===s.app.prev){P('戻せるバージョンがありません','w');break}
+  const from=s.app.ver,to=s.app.prev;P(from+' → '+to+' に戻しています（1台ずつ入れ替え、約2分）','g');s.ev('対処','rollback '+from+' → '+to+' 開始','f');
+  s.pend.push({at:s.t+2,fn(){s.app.ver=to;s.app.bug=false;s.app.q=false;if(s.app.leak){s.app.leak=false;s.webs.forEach(w=>{if(w.up)w.mem=40})}s.deploys.unshift([s.clock(),to,'oncall','rollback（'+from+' を取り消し）']);tout(s,'['+s.clock()+'] ロールバック完了: 全台が '+to+' で動いています','g');s.ev('対処','ロールバック完了','f')}});
+  if(!['deploy','leak','db'].includes(s.sc.id))s.harm.push('原因と関係のないロールバックをした');
+  break}
+ case 'logrotate':{
+  const h=hostOf(s,a[1]);if(!h||h==='db'||h==='lb'||h==='cache'){P('使い方: logrotate <web-01 など>','w');break}
+  const w=W.find(x=>x.name===h);s.acts.push([s.t,'logrotate '+h]);
+  const before=w.disk;w.disk=Math.min(w.disk,38);if(w.disk<100&&!w.inPool&&w.up)w.inPool=true;
+  P('app.log を圧縮しました: '+gb(before,80)+' → '+gb(w.disk,80)+' 使用',before>w.disk?'g':'');s.ev('対処',h+' の古いログを圧縮','f');break}
+ case 'db':{
+  const sub=a[1];
+  if(sub==='slow'){
+   P('$ SELECT query, calls, mean_ms FROM pg_stat_statements ORDER BY total_time DESC LIMIT 4','m');
+   if(s.app.q&&!s.idx['orders.customer_id'])P(String(Math.round(s.db.qms)).padStart(6)+'ms  SELECT * FROM orders WHERE customer_id = $1 ORDER BY created_at DESC LIMIT 20','e');
+   if(s.atk&&!s.lb.block.includes(s.atk.cidr)&&!s.lb.rl)P('   220ms  SELECT * FROM products WHERE name ILIKE $1 LIMIT 50   (calls/min 138,000)','w');
+   P('     3ms  SELECT * FROM products WHERE id = $1');P('     2ms  INSERT INTO orders (...) VALUES (...)');
+   break}
+  if(sub==='conns'){P('active connections: '+s.db.conns+' / max 200',s.db.conns>=190?'e':'');break}
+  if(sub==='index'){
+   const tb=a[2],col=a[3];if(!tb||!col){P('使い方: db index <table> <column>   例: db index products name','w');break}
+   const key=tb+'.'+col;s.acts.push([s.t,'db index '+tb+' '+col]);
+   if(!['orders','products','customers'].includes(tb)){P('ERROR: relation "'+tb+'" does not exist','e');break}
+   if(s.idx[key]){P('NOTICE: index on '+key+' already exists','w');break}
+   P('CREATE INDEX CONCURRENTLY idx_'+tb+'_'+col+' ON '+tb+' ('+col+');  … 作成中（約3分、その間も読み書きは止まりません）','g');s.ev('対処','インデックス '+key+' の作成開始','f');
+   s.pend.push({at:s.t+3,fn(){s.idx[key]=true;tout(s,'['+s.clock()+'] CREATE INDEX 完了: idx_'+tb+'_'+col,'g');s.ev('対処','インデックス作成完了','f')}});
+   if(key!=='orders.customer_id')s.harm.push('関係のない列にインデックスを作った');
+   break}
+  P('使い方: db slow | db conns | db index <table> <column>','w');break}
+ case 'block':{
+  const cidr=a[1];if(!cidr||!/^\d+\.\d+\.\d+\.\d+(\/\d+)?$/.test(cidr)){P('使い方: block <アドレス帯>  例: block 192.0.2.0/24','w');break}
+  s.acts.push([s.t,'block '+cidr]);
+  const norm=cidr.includes('/')?cidr:cidr;
+  s.lb.block.push(norm);
+  if(s.atk&&(norm===s.atk.cidr||norm.startsWith('198.51.100.'))){if(norm!==s.atk.cidr)s.lb.block.push(s.atk.cidr);s.ev('対処',cidr+' からのアクセスを遮断','f');P('LBの拒否リストに '+cidr+' を追加しました','g')}
+  else{P('LBの拒否リストに '+cidr+' を追加しました','g');s.harm.push('関係のないアドレス帯を遮断した（本物のお客さんを止めたおそれ）');s.ev('対処',cidr+' を遮断（効果なし）')}
+  break}
+ case 'ratelimit':{if(a[1]==='on'){s.lb.rl=true;s.acts.push([s.t,'ratelimit on']);s.ev('対処','LBでレート制限を有効化','f');P('1アドレスあたり毎秒20リクエストまでに制限しました','g')}else if(a[1]==='off'){s.lb.rl=false;P('レート制限を外しました')}else P('使い方: ratelimit on|off','w');break}
+ default:P(c+': command not found（help で一覧）','e');
+ }
+}
+
+function logs(s,h,P){
+ const T=s.clock();const m=s.m;
+ if(h==='lb'){
+  P('$ tail /var/log/nginx/access.log（直近1分の集計）','m');
+  P('requests/min '+Math.round(m.inc*60).toLocaleString()+'   5xx '+(m.err*100).toFixed(1)+'%');
+  if(s.atk&&!s.lb.block.includes(s.atk.cidr)&&!s.lb.rl){
+   P('上位のアクセス元:');P('  198.51.100.23   '+Math.round(s.atk.rps*14)+'/min  GET /api/search?q=...','w');P('  198.51.100.87   '+Math.round(s.atk.rps*13)+'/min  GET /api/search?q=...','w');P('  198.51.100.142  '+Math.round(s.atk.rps*12)+'/min  GET /api/search?q=...','w');P('  （198.51.100.0/24 の合計: 全体の'+Math.round(m.atk/m.inc*100)+'%  User-Agent: python-requests/2.31）','w');
+  }else{P('上位のアクセス元: 目立つものはありません（最大 '+Math.round(m.legit*.4)+'/min）')}
+  s.webs.filter(w=>!w.inPool&&!w.prov).forEach(w=>P(T+' [warn] upstream '+w.name+' marked down: health check failed','e'));
+  if(m.err>.02&&!s.webs.some(w=>w.disk>=100))P(T+' [error] upstream timed out (110: Connection timed out) while reading response header','e');
+  if(s.cert&&s.lb.cert!=='new'){if(m.certBad)P(T+' [info] SSL_do_handshake() failed: sslv3 alert certificate expired (client 203.0.113.77)','e');else P('[info] ssl_certificate /etc/ssl/shop.example.com.pem notAfter 2026-12-16 00:00 JST','w')}
+  return}
+ if(h==='db'){
+  P('$ tail /var/log/postgresql/postgresql.log','m');
+  if(s.db.down){P(T+' LOG: database system is starting up','e');return}
+  if(s.app.q&&!s.idx['orders.customer_id']){P(T+' LOG: duration: '+Math.round(s.db.qms)+' ms  statement: SELECT * FROM orders WHERE customer_id = 88231 ORDER BY created_at DESC LIMIT 20','e');P(T+' LOG: plan: Seq Scan on orders (rows=3,412,550)  Filter: (customer_id = 88231)','e')}
+  if(s.atk&&!s.lb.block.includes(s.atk.cidr)&&!s.lb.rl)P(T+' LOG: duration: 231 ms  statement: SELECT * FROM products WHERE name ILIKE \'%wireless%\' LIMIT 50','w');
+  if(s.db.conns>=200)P(T+' FATAL: sorry, too many clients already','e');
+  P(T+' LOG: checkpoint complete: wrote 1203 buffers');return}
+ if(h==='cache'){P(T+' cache-server: keys=1,203,441 hit_rate=96.1%');return}
+ const w=s.webs.find(x=>x.name===h);
+ P('$ tail /var/log/shop-api/app.log（'+h+'）','m');
+ if(w.prov){P('（準備中）','m');return}
+ if(!w.up){P(T+' INFO  shop-api starting (version '+s.app.ver+')','w');return}
+ if(w.disk>=100){P(T+' ERROR write /var/log/shop-api/app.log: no space left on device','e');P(T+' ERROR failed to persist order draft: No space left on device','e');P(T+' ERROR GET /health 500','e')}
+ if(s.app.log==='debug'){P(T+' DEBUG CartService.load customer=88231 items=[{"sku":"A-1203","qty":1,...}] (2.1KB)','m');P(T+' DEBUG PricingEngine trace: 412 rules evaluated, payload dump follows (38KB)','m')}
+ if(s.app.bug){P(T+' ERROR POST /api/checkout 500  TypeError: Cannot read properties of null (reading "rate")','e');P('    at CouponPolicy.apply (coupon-policy.js:88)  [2.14.0]','e')}
+ if(s.app.leak){P(T+' INFO  ImageCache size='+Math.round(w.mem*41)+'MB entries='+Math.round(w.mem*3100)+'（増加中）','w');const o=s.ev0.find(e=>e.txt.includes(h)&&e.txt.includes('OOM'));if(o)P(s.fmt(o.t)+' WARN  前回 '+h+' が OOM Killer により終了 (exit 137)','e')}
+ if(s.app.q&&!s.idx['orders.customer_id']&&s.db.qms>300)P(T+' WARN  GET /api/orders/history '+Math.round(s.db.qms+40)+'ms (db '+Math.round(s.db.qms)+'ms)','w');
+ if(w.raw>100)P(T+' WARN  request queue full ('+Math.round(w.raw*4)+' waiting), rejecting','e');
+ if(s.m.err>.3&&s.db.conns>=200)P(T+' ERROR db: remaining connection slots are reserved','e');
+ P(T+' INFO  GET /api/products 200 '+Math.round(s.m.p95*.4)+'ms');
+}
+
+/* ========== 画面 ========== */
+const app=document.getElementById('app');
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function startTimer(){stop();if(!S||S.paused||S.done)return;timer=setInterval(()=>{if(document.hidden)return;tick(S);if(view==='play')upd()},[4000,2000,1000][S.speed-1]||4000)}
+
 function home(){
- const total=STAGES.reduce((a,s)=>a+(st.done[s.id]||0),0);
- const all=STAGES.every(s=>st.done[s.id]);
- const nextI=STAGES.findIndex(s=>!st.done[s.id]);
- app.innerHTML='<section class="hero"><div class="in"><div><h2>お店を開いて、<br>障害を直そう</h2><p>Webサービスを「出前もできるレストラン」にたとえて、立ち上げから障害対応までを体験します。計器盤と業務日誌を調べ、原因と対処を選んでお店を守りましょう。</p>'
- +'<button class="big" id="startBtn" type="button">'+(nextI<0?'もう一度遊ぶ':nextI===0?'開店準備をはじめる':'つづきから：'+esc(STAGES[nextI].name))+'</button></div>'
- +scene({ring:false})+'</div></section>'
- +'<div class="wrap">'+(all?'<div class="done-all">全ステージをクリアしました。あなたは立派な店長です。星の合計 '+total+'／'+STAGES.length*3+'</div>':'')
- +'<div class="sec"><h3>ステージ</h3><span>星の合計 '+total+'／'+STAGES.length*3+'</span></div>'
- +'<div class="stages">'+STAGES.map((s,i)=>'<button class="st" type="button" data-st="'+s.id+'"'+(unlocked(i)?'':' disabled')+'><span class="n">'+(i===0?'準備':'障害 '+i)+'</span><b>'+esc(s.name)+'</b><small>'+esc(s.sub)+'</small>'+(st.done[s.id]?stars(st.done[s.id]):unlocked(i)?'<small>まだ遊んでいません</small>':'<small>前のステージをクリアすると遊べます</small>')+'</button>').join('')+'</div>'
- +'<div class="sec"><h3>用語帳</h3><span>クリアすると言葉が増えます</span></div>'
- +'<div class="gl">'+Object.values(TERMS).map(t=>st.done[t[3]]?'<div class="term"><b>'+t[0]+'</b><em>たとえ：'+t[1]+'</em><p>'+t[2]+'</p></div>':'<div class="term lock"><b>？？？</b><em>「'+esc(stage(t[3]).name)+'」で覚えます</em></div>').join('')+'</div>'
- +'<div class="sec"><span>遊んだ記録はこのブラウザにだけ残ります。</span><button class="ghost" id="resetBtn" type="button">記録を消す</button></div></div>';
+ stop();view='home';
+ const done=SC.filter(x=>rec[x.id]&&rec[x.id].ok).length;
+ app.innerHTML='<section class="hero"><div class="in"><div><h2>今夜のオンコール当番は、あなたです</h2><p>ECサイト「shop.example.com」の運用担当として、リアルタイムに進む障害に対応します。監視ダッシュボードとアラートを見て、ターミナルで調べ、手を打つ。正解の選択肢はありません。止まっている間も注文は失われていきます。</p><button class="btn" id="goFirst" type="button">'+(done?'次のシナリオへ':'最初のシナリオを始める')+'</button></div>'
+ +'<div class="shot mono"><div class="l"><span class="dot c"></span>CRIT  HighErrorRate api  5xx 9.2%</div><div class="l"><span class="dot w"></span>WARN  HighCPU web-01  97%</div><div style="color:#6fd8b5;margin-top:10px">oncall@ops:~$ deploys</div><div>14:03  2.14.0  ci-bot  クーポンの併用ルールを変更</div><div style="color:#6fd8b5">oncall@ops:~$ rollback</div><div>2.14.0 → 2.13.4 に戻しています…</div></div></div></section>'
+ +'<div class="wrap"><div class="h3">シナリオ</div><p class="sub">クリア '+done+' / '+SC.length+'。どれからでも始められます。</p><div class="cards">'
+ +SC.map(x=>{const r=rec[x.id];return '<button class="sc" type="button" data-sc="'+x.id+'"><small>難易度 '+'●'.repeat(x.lv)+'○'.repeat(3-x.lv)+' ・ 開始 '+x.start+'</small><b>'+esc(x.name)+'</b><small>'+esc(x.story.slice(0,58))+'…</small><div class="meta">'+(r?'<span class="rank">評価 '+r.rank+'</span><span class="tag">'+(r.ok?'復旧 '+r.mttr+'分':'時間切れ')+'</span>':'<span class="tag">未プレイ</span>')+'</div></button>'}).join('')
+ +'</div><div class="h3">遊び方</div><div class="cards"><div class="page"><b>1. 状況をつかむ</b><p class="sub">呼び出しの内容とダッシュボードを見て、どこがおかしいかの見当をつけます。</p></div><div class="page"><b>2. ターミナルで調べる</b><p class="sub">status、top、df、logs、deploys などで証拠を集めます。キーボードがなくても、下のボタンで入力できます。</p></div><div class="page"><b>3. 手を打って見届ける</b><p class="sub">スケール、ロールバック、設定変更などで直し、アラートが消えて5分安定すれば復旧です。最後にポストモーテム（振り返り）が出ます。</p></div></div>'
+ +'<p class="sub" style="margin-top:22px">記録はこのブラウザにだけ残ります。登場する会社・アドレスは架空です。</p></div>';
  window.scrollTo(0,0);
 }
 
-function start(id){
- const s=stage(id);
- st.cur=id;
- st.run=s.kind==='build'?{q:0,wrong:0,picked:[]}:{seen:[],min:0,phase:'inv',picked:[]};
- save();render(true);
+function brief(id){
+ stop();view='brief';cur=SC.find(x=>x.id===id);
+ const sc=cur;
+ app.innerHTML='<div class="wrap"><div class="brief"><div class="page"><div class="pager"><small>呼び出し ・ '+sc.start+' ・ shop.example.com</small><b>'+esc(sc.page)+'</b></div><h2 style="font-size:28px">'+esc(sc.name)+'</h2><p>'+esc(sc.story)+'</p><h3>あなたの役割</h3><p style="margin:0">オンコール当番として、サービスをできるだけ早く元に戻します。原因の修正は開発チームに渡せますが、止血はあなたの仕事です。</p><h3>復旧の条件</h3><p style="margin:0">アラートがすべて消え、エラー率とレイテンシが正常なまま5分続くこと。アラートが鳴ってから60分で時間切れです。</p><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" type="button" id="goPlay">対応を始める</button><button class="btn2" type="button" id="homeBtn2">戻る</button></div></div>'
+ +'<div class="page"><h3 style="margin-top:0">構成</h3><p class="sub" style="margin-top:0">利用者 → DNS → ロードバランサー lb-01 → Webサーバー web-01, web-02（アプリ shop-api）→ データベース db-01 ／ キャッシュ cache-01</p><h3>よく使うコマンド</h3><ul>'+HELP.slice(0,13).map(h=>'<li><span class="kbd">'+esc(h[0])+'</span> '+h[1]+'</li>').join('')+'</ul><h3>時間の進み方</h3><p class="sub" style="margin-top:0">標準は4秒で1分。画面上の一時停止と倍速で変えられます。調べている間も時間は進みます。</p></div></div></div>';
+ window.scrollTo(0,0);
 }
 
-function built(){
- if(st.cur==='build'&&!st.done.build){return BUILD.qs.slice(0,st.run.q).flatMap(q=>q.parts)}
- return PARTS;
+function play(){
+ S=newSim(cur);view='play';sel='web-01';
+ tout(S,'shop.example.com 運用コンソール。help でコマンド一覧。','m');
+ tout(S,'['+S.clock()+'] 呼び出し: '+cur.page,'e');
+ app.innerHTML='<div class="bar"><span class="clock" id="clk"></span><div class="kpi"><small>注文／分</small><b id="kOrd"></b></div><div class="kpi"><small>失った注文</small><b id="kLost"></b></div><div class="kpi"><small>エラー予算の残り</small><b id="kBud"></b></div><div class="kpi"><small>対応時間</small><b id="kTime"></b></div><div class="sp"><button type="button" data-sp="0" title="一時停止">||</button><button type="button" data-sp="1">1x</button><button type="button" data-sp="2">2x</button><button type="button" data-sp="3">4x</button></div></div>'
+ +'<div class="grid"><div class="col"><div class="box"><h3><span>サービス全体（直近40分）</span><span id="slo"></span></h3><div class="charts" id="charts"></div></div><div class="box"><h3><span>構成と各サーバー</span><span>タップで選択</span></h3><div class="topo" id="topo"></div></div><div class="box"><h3><span>アラート</span><span id="alc"></span></h3><div class="al" id="al"></div></div></div>'
+ +'<div class="col"><div class="term"><div class="out" id="out" aria-live="polite"></div><form class="inp" id="frm"><span>$</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="コマンドを入力（例: status）"><button type="submit">実行</button></form></div><div class="box"><div class="chips" id="chips"></div></div></div></div>';
+ S.paused=false;S.speed=1;upd(true);startTimer();
+ window.scrollTo(0,0);
 }
 
-function play(top){
- const s=stage(st.cur);const r=st.run;
- const left='<div class="left">'+hud(s)+'<div id="scene">'+sceneFor(s)+'</div></div>';
- app.innerHTML='<div class="wrap"><div class="game">'+left+'<div class="panel" id="panel">'+(s.kind==='build'?buildPanel(s,r):incPanel(s,r))+'</div></div></div>';
- if(top)window.scrollTo(0,0);
+function spark(arr,color,max){
+ const w=200,h=42;const mx=max||Math.max(1,...arr)*1.15;
+ const pts=arr.map((v,i)=>(i/(arr.length-1||1)*w).toFixed(1)+','+(h-clamp(v/mx,0,1)*(h-2)-1).toFixed(1)).join(' ');
+ return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
 }
-function hud(s){
- const r=st.run;
- const idx=STAGES.indexOf(s);
- let h='<div class="hud"><span class="pill r">'+(idx===0?'準備':'障害 '+idx)+'</span><span class="pill">'+esc(s.name)+'</span>';
- if(s.kind==='inc')h+='<span class="pill" id="clock">発生から '+r.min+'分</span>';
- return h+'</div>';
+function lvl(v,w,c){return v>=c?'c':v>=w?'w':''}
+function mbar(k,v,w,c){return '<div class="mb"><span>'+k+'</span><span class="t"><i class="'+lvl(v,w,c)+'" style="width:'+clamp(v,1,100).toFixed(0)+'%"></i></span><span>'+Math.round(v)+'%</span></div>'}
+
+function upd(force){
+ const s=S;if(!s)return;const m=s.m;
+ const g=id=>document.getElementById(id);if(!g('clk'))return;
+ g('clk').textContent=s.clock();
+ g('kOrd').textContent=Math.round(m.ord);g('kOrd').className=m.ord<m.exp*.7?'bad':'';
+ g('kLost').textContent=Math.round(s.lost).toLocaleString()+' 件';g('kLost').className=s.lost>50?'bad':'';
+ const bud=Math.max(0,100-s.budget0-s.bad/BUDGET*100);g('kBud').textContent=bud.toFixed(1)+'%';g('kBud').className=bud<40?'bad':'';
+ g('kTime').textContent=s.start===null?'—':(s.t-s.start)+'分 / 60分';
+ document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',(+b.dataset.sp===0&&s.paused)||(!s.paused&&+b.dataset.sp===s.speed)));
+ const H=s.hist;
+ const red='#e5484d',blue='#2563c9';
+ g('charts').innerHTML=[['リクエスト／秒',Math.round(m.inc).toLocaleString(),H.rps,blue,0,false],['5xxエラー率',(m.err*100).toFixed(1)+'%',H.err,red,Math.max(5,...H.err)*1.15,m.err>.02],['p95レイテンシ',(m.p95>=1000?(m.p95/1000).toFixed(1)+'s':Math.round(m.p95)+'ms'),H.p95,red,Math.max(1200,...H.p95)*1.1,m.p95>1000],['注文／分',Math.round(m.ord),H.ord,blue,0,m.ord<m.exp*.5]].map(x=>'<div class="ch"><small>'+x[0]+'</small><b class="'+(x[5]?'bad':'')+'">'+x[1]+'</b>'+spark(x[2],x[3],x[4]||0)+'</div>').join('');
+ g('slo').textContent='SLO 99.9%';
+ const node=(id,nm,st,bars,dot)=>'<button type="button" class="node'+(sel===id?' sel':'')+'" data-host="'+id+'"><span class="nm"><span class="dot '+dot+'"></span>'+nm+'</span>'+bars+'<span class="st">'+st+'</span></button>';
+ const webs=s.webs.map(w=>{const dot=w.prov?'x':!w.up||(!w.inPool)?'c':(w.cpu>85||w.disk>85||w.mem>90)?'w':'';return node(w.name,w.name,w.prov?'準備中 '+w.prov+'分':!w.up?'再起動中':!w.inPool?'LBから除外':'稼働中',w.prov?'':mbar('CPU',w.cpu,70,85)+mbar('MEM',w.mem,80,90)+mbar('DISK',w.disk,80,90),dot)}).join('');
+ g('topo').innerHTML='<div class="tier">'+node('lb-01','lb-01',s.m.certBad?'証明書切れ':'稼働中',mbar('CPU',8+m.inc*.004,70,85),s.m.certBad?'c':'')+'</div><span class="arrow">→</span><div class="tier">'+webs+'</div><span class="arrow">→</span><div class="tier">'+node('db-01','db-01',s.db.down?'再起動中':'接続 '+s.db.conns+'/200',mbar('CPU',s.db.cpu,70,90),s.db.down||s.db.cpu>90?'c':s.db.cpu>70?'w':'')+node('cache-01','cache-01','ヒット率 96%',mbar('CPU',6+m.inc*.003,70,85),'')+'</div>';
+ const act=Object.values(s.al).filter(a=>a.on).sort((a,b)=>(a.sv===b.sv?0:a.sv==='crit'?-1:1));
+ g('alc').textContent=act.length?act.length+'件':'';
+ g('al').innerHTML=act.length?act.map(a=>'<div class="a"><span class="sv '+a.sv+'">'+(a.sv==='crit'?'CRIT':'WARN')+'</span><span><b class="mono" style="font-size:13px">'+a.name+'</b> '+esc(a.tg)+'<br><small style="color:var(--mut)">'+a.desc+'</small></span><span class="ti">'+s.fmt(a.since)+'〜</span></div>').join(''):'<p class="empty">鳴っているアラートはありません</p>';
+ renderOut();renderChips(force);
 }
-function sceneFor(s){
- const r=st.run;
- if(s.kind==='build')return scene({built:built()});
- const hot=r.phase==='done'?[]:[...new Set(r.seen.flatMap(k=>s.src[k].m&&s.src[k].m.some(x=>x[3])||s.src[k].l&&s.src[k].l.some(x=>x[2])?SRCPART[k]:[]).concat(r.phase!=='inv'?s.hot:[]))];
- return scene({hot,ring:r.phase!=='done'});
+let outN=-1;
+function renderOut(){
+ const o=document.getElementById('out');if(!o)return;
+ if(S.seq===outN)return;
+ const atBottom=o.scrollHeight-o.scrollTop-o.clientHeight<40||outN<0;
+ o.innerHTML=S.out.map(l=>'<div class="'+l[1]+'">'+esc(l[0])+'</div>').join('');
+ outN=S.seq;
+ if(atBottom)o.scrollTop=o.scrollHeight;
+}
+let chipSel=null;
+function renderChips(force){
+ if(!force&&chipSel===sel+S.webs.length)return;chipSel=sel+S.webs.length;
+ const h=sel||'web-01';
+ const look=['status','alerts','deploys','config','curl','cert','db slow','db conns','logs lb-01'];
+ const host=['top '+h,'df '+h,'du '+h,'logs '+h];
+ const fix=['scale web '+Math.min(6,S.webs.length+1),'restart '+h,'rollback','config log_level info','logrotate '+h,'db index ','cert renew','reload lb','block ','ratelimit on'];
+ document.getElementById('chips').innerHTML='<b>全体を見る</b>'+look.map(c=>'<button type="button" class="chip" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
+ +'<b>選んだサーバー（'+esc(h)+'）を調べる</b>'+host.map(c=>'<button type="button" class="chip" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
+ +'<b>手を打つ（入力欄に入ります。実行で確定）</b>'+fix.map(c=>'<button type="button" class="chip act" data-fill="'+esc(c)+'">'+esc(c.trim())+(c.endsWith(' ')?' …':'')+'</button>').join('')
+ +'<b>その他</b><button type="button" class="chip" data-cmd="help">help</button><button type="button" class="chip" data-cmd="hint">hint</button><button type="button" class="chip" data-cmd="clear">clear</button><button type="button" class="chip" data-giveup="1">あきらめる</button>';
 }
 
-function buildPanel(s,r){
- if(r.q>=s.qs.length){
-  const n=r.wrong===0?3:r.wrong===1?2:1;
-  return '<div class="win"><h3>開店しました！</h3>'+stars(n)+'<p>出前の注文サイトがオープンしました。ここからは、営業中に起きるトラブルを直していきます。</p></div>'
-  +'<div class="box ex"><h3>このステージで覚えた言葉</h3><div class="chips">'+Object.values(TERMS).filter(t=>t[3]==='build').map(t=>'<span class="chip">'+t[1]+'＝'+t[0]+'</span>').join('')+'</div></div>'
-  +'<div class="acts"><button class="go" type="button" data-next="i1">障害 1 へ進む</button><button class="ghost" type="button" data-home="1">ステージ一覧</button></div>';
- }
- const q=s.qs[r.q];
- const fb=r.fb?'<div class="fb '+(r.fb[0]?'yes':'no')+'">'+r.fb[1]+'</div>':'';
- return '<div class="box"><div class="steps">'+s.qs.map((_,i)=>'<i class="'+(i<r.q||(i===r.q&&r.ok)?'on':'')+'"></i>').join('')+'</div>'
- +'<p class="q">'+q.q+'</p><p class="cond">'+q.c+'</p><div class="opts">'
- +q.o.map((o,i)=>{const p=r.picked.includes(i);return '<button class="opt'+(p?(o[1]?' yes':' no'):'')+'" type="button" data-b="'+i+'"'+(p||r.ok?' disabled':'')+'>'+o[0]+'</button>'}).join('')
- +'</div></div>'+fb+(r.ok?'<div class="acts"><button class="go" type="button" id="nextQ">'+(r.q===s.qs.length-1?'開店する':'次へ')+'</button></div>':'');
+function pmView(){
+ const p=lastPM;const sc=p.sc;view='pm';
+ const f=p.fmt;
+ app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>ポストモーテム ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">'+(p.ok?(p.start===null?'未然に防止 評価 ':'復旧 評価 ')+p.rank:'時間切れ')+'</div><p style="color:#b6bfcc;margin:8px 0 0">'+(p.ok?(p.start===null?'アラートが鳴る前に手を打ち、障害を防ぎました。':'目安の復旧時間は'+sc.par+'分です。'):'アラートから60分以内に復旧できませんでした。')+'</p><div class="nums"><div><small>復旧までの時間（MTTR）</small><b>'+(p.start===null?'—':p.mttr+'分')+'</b></div><div><small>最初の調査まで</small><b>'+(p.firstCmd===null||p.start===null?'—':Math.max(0,p.firstCmd-p.start)+'分')+'</b></div><div><small>失った注文</small><b>'+p.lost.toLocaleString()+'件</b></div><div><small>売上への影響（平均4,200円）</small><b>約'+Math.round(p.yen/10000).toLocaleString()+'万円</b></div><div><small>使ったエラー予算</small><b>'+p.used.toFixed(1)+'%</b></div><div><small>追加サーバー費</small><b>'+p.cost.toLocaleString()+'円</b></div></div></div>'
+ +(p.harm.length?'<div class="page" style="margin-top:14px"><h3 style="margin-top:0;color:var(--acck)">裏目に出た操作</h3><ul>'+[...new Set(p.harm)].map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul></div>':'')
+ +'<div class="page" style="margin-top:14px"><h3 style="margin-top:0">原因</h3><p style="margin:0">'+esc(sc.cause)+'</p><h3>ベテランならこう動く</h3><ul>'+sc.ideal.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>再発を防ぐには</h3><ul>'+sc.learn.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="button" data-sc="'+sc.id+'">もう一度</button>'+(SC.indexOf(sc)<SC.length-1?'<button class="btn2" type="button" data-sc="'+SC[SC.indexOf(sc)+1].id+'">次のシナリオ</button>':'')+'<button class="btn2" type="button" id="homeBtn3">シナリオ一覧</button></div></div>'
+ +'<div class="page"><h3 style="margin-top:0">タイムライン</h3><ul class="tl">'+p.ev.slice(0,80).map(e=>'<li class="'+e.cls+'"><span>'+f(e.t)+'</span><div>'+esc(e.k)+'：'+esc(e.txt)+'</div></li>').join('')+'</ul><p class="sub">コマンド '+p.cmds+'回 ・ ヒント '+p.hints+'回</p></div></div></div>';
+ window.scrollTo(0,0);
 }
 
-function srcHtml(s,k){
- const d=s.src[k];
- const bad=d.m?d.m.some(x=>x[3]):d.l.some(x=>x[2]);
- let b='';
- if(d.m)b=d.m.map(x=>'<div class="row'+(x[3]?' bad':'')+'"><span>'+x[0]+'</span><span class="bar"><i style="width:'+Math.max(2,x[2])+'%"></i></span><span class="v">'+x[1]+'</span></div>').join('');
- else b='<div class="log">'+d.l.map(x=>'<div class="'+(x[2]?'bad':'')+'">'+(x[0]?x[0]+'  ':'')+x[1]+'</div>').join('')+'</div>';
- return '<div class="res'+(bad?' bad':'')+'" id="r-'+k+'"><h4>'+SRC[k][0]+'（'+SRC[k][1]+'）'+(bad?' ：気になる点あり':' ：いつも通り')+'</h4>'+b+(d.n?'<p class="note">'+d.n+'</p>':'')+'</div>';
-}
+function render(){if(view==='pm')pmView();else if(view==='home')home()}
 
-function incPanel(s,r){
- let h='<div class="alarm"><small>'+s.time+' 警報ベルが鳴りました</small><b>'+s.alarm+'</b></div>'
- +'<div class="voice">'+s.voice[0]+'<small>'+s.voice[1]+'</small></div>';
- if(r.phase==='done')return h+donePanel(s,r);
- h+='<div class="box"><h3>1. 調べる</h3><div class="srcs">'+Object.keys(SRC).map(k=>{const sn=r.seen.includes(k);const d=s.src[k];const bad=d.m?d.m.some(x=>x[3]):d.l.some(x=>x[2]);return '<button class="src'+(sn?(bad?' clue':' seen'):'')+'" type="button" data-src="'+k+'">'+SRC[k][0]+'<span>'+SRC[k][1]+(sn?(bad?'・気になる点あり':'・いつも通り'):'・調べると2分')+'</span></button>'}).join('')+'</div></div>';
- if(r.seen.length)h+='<div class="panel">'+r.seen.slice().reverse().map(k=>srcHtml(s,k)).join('')+'</div>';
- const ph=r.phase;
- const list=ph==='inv'?null:ph==='cause'?s.cause:s.fix;
- if(ph==='inv'){
-  h+='<div class="box"><h3>2. 原因を決める</h3><p class="cond">手がかりが集まったら原因を選びます。外れると10分かかります。</p><button class="go" id="toCause" type="button"'+(r.seen.length?'':' disabled')+'>原因を選ぶ</button>'+(r.seen.length?'':'<p class="note">まず1つ以上調べましょう。</p>')+'</div>';
- }else{
-  if(ph==='fix')h+='<div class="fb yes"><b>原因：</b>'+s.cause.find(c=>c[1])[2]+'</div>';
-  h+='<div class="box"><h3>'+(ph==='cause'?'2. 原因はどれ？':'3. どう直す？')+'</h3><div class="opts">'+list.map((o,i)=>{const p=r.picked.includes(i);return '<button class="opt'+(p?' no':'')+'" type="button" data-'+ph+'="'+i+'"'+(p?' disabled':'')+'>'+o[0]+'</button>'}).join('')+'</div></div>';
-  if(r.fb)h+='<div class="fb no">'+r.fb+'</div>';
-  if(ph==='cause')h+='<div class="acts"><button class="ghost" id="backInv" type="button">もっと調べる</button></div>';
- }
- return h;
-}
-function score(m){return m<=18?3:m<=32?2:1}
-function donePanel(s,r){
- const n=score(r.min);
- return '<div class="win"><h3>復旧しました！</h3>'+stars(n)+'<p>発生から'+r.min+'分で直しました。'+(n<3?'星3つは18分以内です。':'')+'</p></div>'
- +'<div class="fb yes"><b>対処：</b>'+s.fix.find(c=>c[1])[2]+'</div>'
- +'<div class="box ex"><h3>ふりかえり</h3><h4>お店でいうと</h4><p>'+s.ex[0]+'</p><h4>ITの言葉でいうと</h4><p>'+s.ex[1]+'</p><h4>早く気づくには</h4><p>'+s.ex[2]+'</p><h4>覚えた言葉</h4><div class="chips">'+s.terms.map(t=>'<span class="chip">'+TERMS[t][1]+'＝'+TERMS[t][0]+'</span>').join('')+'</div></div>'
- +'<div class="acts">'+(STAGES.indexOf(s)<STAGES.length-1?'<button class="go" type="button" data-next="'+STAGES[STAGES.indexOf(s)+1].id+'">次の障害へ</button>':'<button class="go" type="button" data-home="1">ステージ一覧で結果を見る</button>')+'<button class="ghost" type="button" data-retry="'+s.id+'">もう一度</button><button class="ghost" type="button" data-home="1">ステージ一覧</button></div>';
-}
+function exec(line){if(!S)return;run(S,line);upd();const o=document.getElementById('out');if(o)o.scrollTop=o.scrollHeight}
 
-function finish(s,n){st.done[s.id]=Math.max(st.done[s.id]||0,n)}
-
-function render(top){if(st.cur)play(top);else home()}
-
-function act(e){
- const b=e.target.closest('button');if(!b||b.disabled)return;
- const s=st.cur&&stage(st.cur);const r=st.run;const d=b.dataset;
- if(b.id==='homeBtn'||d.home){st.cur=null;st.run=null;save();home();return}
- if(b.id==='startBtn'){const i=STAGES.findIndex(x=>!st.done[x.id]);start(STAGES[i<0?0:i].id);return}
- if(b.id==='resetBtn'){if(b.dataset.sure){st={done:{},cur:null,run:null};save();home()}else{b.dataset.sure='1';b.textContent='本当に消す'}return}
- if(d.st){start(d.st);return}
- if(d.next){start(d.next);return}
- if(d.retry){start(d.retry);return}
- if(!s)return;
- if(d.b!==undefined){
-  const i=+d.b;const o=s.qs[r.q].o[i];r.picked.push(i);
-  if(o[1]){r.ok=true;r.fb=[1,o[2]]}else{r.wrong++;r.fb=[0,o[2]]}
-  save();play();return;
- }
- if(b.id==='nextQ'){r.q++;r.picked=[];r.ok=false;r.fb=null;if(r.q>=s.qs.length)finish(s,r.wrong===0?3:r.wrong===1?2:1);save();play();return}
- if(d.src){
-  const k=d.src;
-  if(!r.seen.includes(k)){r.seen.push(k);r.min+=2}
-  save();play();
-  const el=document.getElementById('r-'+k);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
-  return;
- }
- if(b.id==='toCause'){r.phase='cause';r.picked=[];r.fb=null;save();play();return}
- if(b.id==='backInv'){r.phase='inv';r.picked=[];r.fb=null;save();play();return}
- if(d.cause!==undefined||d.fix!==undefined){
-  const ph=r.phase;const i=+(d.cause!==undefined?d.cause:d.fix);const o=(ph==='cause'?s.cause:s.fix)[i];
-  if(o[1]){r.min+=3;r.picked=[];r.fb=null;if(ph==='cause')r.phase='fix';else{r.phase='done';finish(s,score(r.min))}save();play(true);return}
-  r.picked.push(i);r.min+=10;r.fb='外れ：'+o[2]+'（10分かかりました）';save();play();
-  const f=document.querySelector('.fb.no');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});
-  return;
- }
-}
-
-document.addEventListener('click',act);
-
-function boot(data){
- let saved=null;
- if(data&&data.done)saved=data;
- else{try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
- if(saved&&typeof saved==='object'&&saved.done){st={done:saved.done||{},cur:saved.cur||null,run:saved.run||null};if(st.cur&&(!stage(st.cur)||!st.run)){st.cur=null;st.run=null}}
- render(true);
-}
-window.__game={get st(){return st},STAGES};
-if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>st);
-if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='homeBtn'||b.id==='homeBtn2'||b.id==='homeBtn3'){stop();S=null;home();return}
+ if(b.id==='goFirst'){const n=SC.find(x=>!(rec[x.id]&&rec[x.id].ok))||SC[0];brief(n.id);return}
+ if(d.sc){brief(d.sc);return}
+ if(b.id==='goPlay'){outN=-1;chipSel=null;play();return}
+ if(!S)return;
+ if(d.sp!==undefined){const v=+d.sp;if(v===0)S.paused=true;else{S.paused=false;S.speed=v}startTimer();upd();return}
+ if(d.host){sel=d.host;upd(true);return}
+ if(d.cmd){exec(d.cmd);return}
+ if(d.fill!==undefined){const i=document.getElementById('cmd');i.value=d.fill;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}return}
+ if(d.giveup){if(b.dataset.sure){finish(S,false)}else{b.dataset.sure='1';b.textContent='本当にあきらめる'}return}
+});
+const hist=[];let hi=0;
+document.addEventListener('submit',e=>{if(e.target.id!=='frm')return;e.preventDefault();const i=document.getElementById('cmd');const v=i.value;if(v.trim()){hist.push(v);hi=hist.length}i.value='';exec(v)});
+document.addEventListener('keydown',e=>{if(e.target.id!=='cmd')return;if(e.key==='ArrowUp'&&hi>0){hi--;e.target.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);e.target.value=hist[hi]||'';e.preventDefault()}});
+window.__sim={SC,newSim,tick,run,get S(){return S},set S(v){S=v},get rec(){return rec}};
+home();
 }
 </script>
 </body>
