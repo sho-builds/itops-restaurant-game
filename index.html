@@ -118,7 +118,33 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .tl li.k{color:var(--acck);font-weight:600}
 .tl li.f{color:var(--ok);font-weight:600}
 .scroll{overflow-x:auto}
-@media (max-width:980px){.grid,.brief,.pm,.hero .in{grid-template-columns:minmax(0,1fr)}.out{height:46vh}}
+/* training */
+.mentor{background:light-dark(#eef4ff,#141d30);border:1px solid var(--blue);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.mhead{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.mhead b{color:var(--blue)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue)}
+.mnote{background:var(--card);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.mnote small,.mnext small{display:block;color:var(--mut);font-size:12px}
+.mnote p,.mnext p{margin:4px 0 0}
+.mnext b{font-size:17px;display:block;margin-top:2px}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap}
+.mbtns .btn{min-height:44px;font-size:15px;background:var(--blue)}
+.mbtns code{font-weight:400}
+.mentor details{font-size:13.5px;color:var(--mut)}
+.mentor details p{margin:6px 0 0}
+.chip.next{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset;color:var(--blue)}
+.cons{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:8px}
+.con{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.con b{display:block;font-size:15px}
+.con p{margin:4px 0 0;font-size:13.5px;color:var(--mut)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:18px}
+.mode{border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;background:var(--card);display:flex;flex-direction:column;gap:4px;min-height:44px}
+.mode b{font-size:17px}
+.mode small{color:var(--mut)}
+.mode.rec{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.tag.t{border-color:var(--blue);color:var(--blue)}
+@media (max-width:980px){.grid,.brief,.pm,.hero .in{grid-template-columns:minmax(0,1fr)}.out{height:46vh}.grid.train .col.right{order:-1}}
 @media (max-width:520px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ch b{font-size:16px}.clock{font-size:18px}}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -131,7 +157,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 /* ========== シナリオ定義 ========== */
 const SALE_RPS=t=>t<5?380:t<10?380+(t-5)*230:1520;
 const NORMAL=v=>()=>v;
-const SC=[
+const SC0=[
+{id:'intro',name:'はじめての当番（研修）',lv:0,start:'09:00',par:0,tut:true,
+ page:'引き継ぎ研修：平常時の見方を覚える',
+ story:'今日から運用チームの一員です。最初のシフトは平和な朝。先輩の代わりに、ガイドが画面の見方とコマンドを一つずつ教えます。障害は起きないので、時間を気にせず触ってみましょう。',
+ rps:NORMAL(300),
+ init(s){},
+ ok(s){return true},
+ cause:'',ideal:[],learn:[],
+ hints:['ガイドの「次にやること」に沿って進めましょう。','迷ったら、ガイドの「実行する」ボタンを押してください。']},
 {id:'sale',name:'正午のタイムセール',lv:1,start:'11:52',par:12,
  page:'web-01 CPU使用率が高い状態が続いています',
  story:'今日の12:00からタイムセールが始まります。マーケティングチームからは「いつもの4倍くらい来るかも」と聞いています。自動スケールはコスト削減のため先月オフにされました。',
@@ -205,13 +239,107 @@ const SC=[
  learn:['アクセス急増が「本物のお客さん」か必ず確かめる。注文数が増えていないのが手がかり','WAFやレート制限を前もって入れておく'],
  hints:['アクセスは増えているのに注文数は増えていません。logs lb でアクセス元を見てみましょう。','198.51.100.0/24 からのアクセスが大半です。block 198.51.100.0/24 で遮断できます。']}
 ];
+const SC=['intro','deploy','sale','disk','leak','cert','db','bot'].map(id=>SC0.find(x=>x.id===id));
 
 const HELP=[
 ['status','全サーバーの状態一覧'],['alerts','いま鳴っているアラート'],['top <host>','CPU・メモリと重いプロセス'],['df <host>','ディスクの使用率'],['du <host>','ディスクを使っている大きいファイル'],['logs <host>','直近のログ（lb / web-01 / db-01 など）'],['deploys','デプロイ履歴'],['config','アプリの設定と変更履歴'],['curl','外から shop.example.com を試す'],['dig','DNSの答えを見る'],['cert','証明書の期限を見る'],['db slow','遅いクエリ'],['db conns','DBの接続数'],
 ['scale web <n>','Webサーバーを n 台にする（2〜6）'],['restart <host>','サービスを再起動'],['rollback','アプリを一つ前のバージョンに戻す'],['config log_level <info|debug>','ログの出力レベルを変える'],['logrotate <host>','古いログを圧縮して空きを作る'],['db index <table> <column>','インデックスを作る'],['cert renew','証明書を更新'],['reload lb','ロードバランサーの設定を読み直す'],['block <cidr>','アドレス帯からのアクセスを遮断'],['ratelimit on|off','1つのアドレスからの回数を制限'],['hint','ヒント（評価が少し下がります）'],['clear','画面を消す']];
 
+/* ========== 訓練モード（ガイド） ========== */
+const D=(s,k,after)=>s.did.has(k)&&(after==null||s.did.get(k)>=after);
+const DA=(s,ks,after)=>ks.some(k=>D(s,k,after));
+const FINAL={g:'回復を見届ける',tip:'アラートが消え、エラー率と応答時間が正常なまま5分続けば復旧です。時間を再開して見守りましょう。2xや4xで早送りもできます。',ok:()=>false};
+const GUIDE={
+intro:[
+ {g:'全体の状態を見る',cmd:'status',ok:s=>D(s,'status'),why:'1行が1台のサーバーです。lb-01（ロードバランサー）がお客さんのアクセスを受けて web-01 と web-02（Webサーバー）に振り分け、注文は db-01（データベース）に保存されます。CPU・MEM・DISK は使用率で、85%を超えたら要注意です。LB列の in は「振り分け先に入っている」という印です。'},
+ {g:'web-01 の中を見る',cmd:'top web-01',ok:s=>D(s,'top web-01'),why:'top はサーバーの中で何がCPUとメモリを使っているかを見るコマンドです。shop-api がこのお店のアプリ本体です。%CPU が高ければ計算が追いついておらず、%MEM が増え続けるならメモリの使い方に問題があるかもしれません。'},
+ {g:'web-02 のディスクを見る',cmd:'df web-02',ok:s=>D(s,'df web-02'),why:'df はディスク（保存場所）の空きを見ます。Use% が100%になるとログも注文の一時ファイルも書けなくなり、アプリが壊れます。今は40%ほどで余裕があります。'},
+ {g:'web-01 のログを読む',cmd:'logs web-01',ok:s=>D(s,'logs web-01'),why:'ログはアプリが書き続ける記録です。INFO はふつうの記録、WARN は注意、ERROR は失敗です。障害のときは ERROR の行と、そこに出てくるファイル名やバージョン番号が手がかりになります。'},
+ {g:'鳴っているアラートを確かめる',cmd:'alerts',ok:s=>D(s,'alerts'),why:'アラートは監視の仕組みが「しきい値を超えた状態が一定時間続いた」ときに鳴らします。CRIT は今すぐ対応、WARN はこのままだと危ない、という意味です。今は何も鳴っていません。平和な朝です。'},
+ {g:'最近の変更を見る',cmd:'deploys',ok:s=>D(s,'deploys'),why:'デプロイ（新しいバージョンの公開）の履歴です。障害の多くは何かを変えた直後に起きます。困ったらまず「最近何が変わったか」を見るのが、ベテランの習慣です。'},
+ {g:'研修はここまで',tip:'画面の見方と、調べるコマンドの基本がそろいました。次は本物の障害を、ガイド付きで解いてみましょう。',end:true,ok:()=>false}
+],
+deploy:[
+ {g:'アラートが鳴るまで待機する',tip:'今は平常です。時間を再開して様子を見ましょう。待つ間に status を打ってみても構いません。',ok:s=>s.start!==null,why:'HighErrorRate（5xxエラー率が2%超）が鳴りました。5xx はサーバー側の失敗で、お客さんの画面には「エラーが発生しました」と出ています。ダッシュボードの5xxエラー率のグラフが急に上がったのが分かります。'},
+ {g:'最近の変更を見る',cmd:'deploys',ok:s=>D(s,'deploys',s.start),why:'14:03 に ci-bot が 2.14.0 を公開していて、エラーが出始めた時刻とぴったり重なります。障害の多くは変更の直後に起きるので、まず疑うのはここです。'},
+ {g:'ログでエラーの中身を見る',cmd:'logs web-01',ok:s=>DA(s,['logs web-01','logs web-02'],s.start),why:'POST /api/checkout（注文確定）が 500 を返していて、coupon-policy.js の88行目、しかも [2.14.0] と書かれています。新しいバージョンのコードが原因だと、ほぼ確定です。'},
+ {g:'前のバージョンに戻す',cmd:'rollback',ok:s=>D(s,'rollback'),why:'いい判断です。ロールバックは原因のコードを直すのではなく、直る前の状態に戻す応急処置です。1台ずつ入れ替えるので約2分かかります。コードの修正は開発チームに任せられます。'},
+ FINAL],
+sale:[
+ {g:'セール前の状態を見る',cmd:'status',ok:s=>D(s,'status'),why:s=>'Webサーバーは2台で、CPUは今 '+Math.round(Math.max(...s.webs.map(w=>w.cpu)))+'% 前後です。12:00からアクセスが約4倍になると聞いています。2台のまま4倍を受けたら、CPUはどうなりそうでしょう。'},
+ {g:'12:00を過ぎてアクセスが増えるのを見る',tip:'時間を再開して、ダッシュボードの「リクエスト／秒」と、構成図の web-01 / web-02 のCPUを見ていましょう。',ok:s=>s.t>=9||s.webs.length>=3,why:'リクエスト／秒が急に伸びて、web-01 と web-02 のCPUが赤くなってきました。CPUが100%に近づくと計算が追いつかず、待たされたリクエストがタイムアウトして5xxエラーになります。'},
+ {g:'何がCPUを使っているか確かめる',cmd:'top web-01',ok:s=>DA(s,['top web-01','top web-02','status','top db-01'],8)||s.webs.length>=3,why:'CPUを使っているのはアプリ本体の shop-api です。DBのCPUにはまだ余裕があるので、足りないのはWebサーバーの数、つまり計算する人手です。'},
+ {g:'Webサーバーを増やす',cmd:'scale web 4',ok:s=>s.webs.length>=3,why:'いい判断です。台数を増やして負荷を分けることをスケールアウトと呼びます。新しいサーバーは準備に約3分かかり、その間は今の台数でしのぎます。毎秒1,500件なら、4台で1台あたり約60%に収まります。'},
+ FINAL],
+disk:[
+ {g:'web-02 のディスクを見る',cmd:'df web-02',ok:s=>D(s,'df web-02'),why:s=>'Use% が '+Math.round(s.webs[1].disk)+'% です。80GBのディスクが埋まりかけています。大事なのは今の%より増える速さで、もう一度 df を打つと1分ごとに1%以上増えているのが分かります。100%になると書き込めず、アプリが壊れます。'},
+ {g:'何が場所を取っているか調べる',cmd:'du web-02',ok:s=>D(s,'du web-02'),why:'du は大きいファイルを並べるコマンドです。/var/log/shop-api/app.log、つまりアプリのログが大半を占めています。ログがなぜこんなに速く増えているのでしょう。'},
+ {g:'アプリの設定を見る',cmd:'config',ok:s=>D(s,'config'),why:'log_level が debug になっていて、変更履歴に「18:05 調査のため」とあります。debug は細かい中身まで全部書き出す設定で、普段の info の何十倍もログが出ます。調べ終わった後に戻し忘れたようです。'},
+ {g:'ログの出力を普段の量に戻す',cmd:'config log_level info',ok:s=>s.app.log==='info',why:'いい判断です。蛇口を閉めたので、これ以上は急に増えません。ただ、すでにたまったログは残っているので、空きを作る必要があります。'},
+ {g:'web-02 の古いログを圧縮する',cmd:'logrotate web-02',ok:s=>D(s,'logrotate web-02'),why:'logrotate はログを区切って圧縮し、場所を空ける作業です。web-02 に空きができました。web-01 も同じ理由で増えていたはずです。'},
+ {g:'web-01 の古いログも圧縮する',cmd:'logrotate web-01',ok:s=>D(s,'logrotate web-01'),why:'これで両方のサーバーに空きができ、増え方も普段どおりに戻りました。'},
+ FINAL],
+leak:[
+ {g:'web-01 のメモリを見る',cmd:'top web-01',ok:s=>D(s,'top web-01'),why:s=>'shop-api がメモリを '+Math.round(s.webs[0].mem)+'% 使っています。夜中でアクセスは少ないのに、です。少し待ってもう一度 top を打つと、増え続けているのが分かります。使い終わったメモリを返さない不具合をメモリリークと呼びます。'},
+ {g:'ログを読む',cmd:'logs web-01',ok:s=>D(s,'logs web-01'),why:'ImageCache（画像キャッシュ）のサイズが「増加中」です。メモリが100%に達すると、OSがメモリを取り戻すためにアプリを強制終了します（OOM Killer）。その間の注文は失敗します。'},
+ {g:'web-01 を再起動して応急処置する',cmd:'restart web-01',ok:s=>DA(s,['restart web-01','restart web-02']),why:'いい判断です。再起動でメモリは空に戻ります。1台ずつなら、もう1台がお客さんを受けてくれます。ただし原因は残っているので、時間がたてばまた増えます。'},
+ {g:'いつから増えたか、最近の変更を見る',cmd:'deploys',ok:s=>D(s,'deploys'),why:'昨日の17:00に 2.14.1「商品画像のキャッシュ処理を追加」が出ています。ログに出ていた ImageCache と同じ話です。これが原因の候補です。'},
+ {g:'原因のバージョンを外す',cmd:'rollback',ok:s=>D(s,'rollback'),why:'いい判断です。再起動は応急処置、ロールバックは原因を取り除く対処です。2つを組み合わせるのが定石です。'},
+ FINAL],
+cert:[
+ {g:'ずっと出ている警告を確かめる',cmd:'alerts',ok:s=>D(s,'alerts'),why:'CertExpiring は「サーバー証明書の期限まで1日未満」という警告です。証明書は「このサイトは本物です」とブラウザに示す身分証のようなもので、期限が切れるとブラウザが警告を出し、お客さんは入れなくなります。'},
+ {g:'証明書の期限を見る',cmd:'cert',ok:s=>D(s,'cert'),why:s=>'期限は0:00です。'+(s.m.certBad?'もう切れてしまいました。急ぎましょう。':'あと'+Math.max(1,s.cert.exp-s.t)+'分しかありません。切れる前に替えれば、障害そのものを防げます。')},
+ {g:'新しい証明書を取る',cmd:'cert renew',ok:s=>D(s,'cert renew'),why:'申請しました。発行には約1分かかります。新しい証明書は /etc/ssl/ に置かれるだけで、ロードバランサーはまだ古い方を使っています。時間を再開して、発行完了のメッセージを待ちましょう。'},
+ {g:'ロードバランサーに読み込ませる',cmd:'reload lb',ready:s=>s.cert.renewed,wait:'証明書の発行を待っています。時間を再開すると、1分ほどでターミナルに「新しい証明書を保存しました」と出ます。',tip:'発行が終わりました。新しい証明書をロードバランサーに読み込ませましょう。',ok:s=>s.lb.cert==='new',why:'いい判断です。reload は動いたまま設定を読み直す操作で、お客さんの通信を切りません。cert を打つと残り90日になっているはずです。'},
+ FINAL],
+db:[
+ {g:'全体の状態を見る',cmd:'status',ok:s=>D(s,'status'),why:s=>'web-01 と web-02 のCPUには余裕がありますが、db-01（データベース）のCPUが '+Math.round(s.db.cpu)+'% と高めです。遅いのはWebではなくDBの方かもしれません。だとすると、Webを増やしても速くなりません。'},
+ {g:'DBで遅い問い合わせを探す',cmd:'db slow',ok:s=>D(s,'db slow'),why:s=>'一番上の SELECT * FROM orders WHERE customer_id = … が1回 '+Math.round(s.db.qms).toLocaleString()+'ms もかかっています。「ある会員の注文を探す」問い合わせ（クエリ）で、朝のリリースで新しくなった注文履歴画面のものでしょう。'},
+ {g:'DBのログで、なぜ遅いかを見る',cmd:'logs db-01',ok:s=>D(s,'logs db-01'),why:'plan: Seq Scan on orders (rows=3,412,550) とあります。Seq Scan は表を端から端まで全部読むことで、340万件を毎回読んでいます。本で言えば、索引がないので全ページをめくって探している状態です。'},
+ {g:'customer_id に索引（インデックス）を作る',cmd:'db index orders customer_id',ok:s=>D(s,'db index orders customer_id')||D(s,'rollback'),why:'いい判断です。インデックスは本の索引のように、customer_id から目的の行へすぐたどり着ける仕組みです。CONCURRENTLY を付けて作るので、作成中の約3分も注文は止まりません。'},
+ FINAL],
+bot:[
+ {g:'アラートが鳴るまで待機する',tip:'時間を再開して様子を見ましょう。',ok:s=>s.start!==null,why:'アラートが鳴り始めました。アクセスが急に増えています。でも今日はキャンペーンの予定がありません。しかも「注文／分」はほとんど増えていません。本物のお客さんなら注文も増えるはずです。'},
+ {g:'どこが忙しいか見る',cmd:'status',ok:s=>D(s,'status',s.start),why:'WebサーバーだけでなくDBのCPUも上がっています。アクセスが増えたのは確かですが、どこから来ているのでしょう。'},
+ {g:'アクセス元を調べる',cmd:'logs lb-01',ok:s=>D(s,'logs lb-01'),why:'198.51.100. で始まるアドレスから、1分に何万回も検索APIが呼ばれています。User-Agent の python-requests はプログラムからのアクセスで、ボットによるデータ集め（スクレイピング）と考えられます。198.51.100.0/24 は「198.51.100.0〜255 の256個のアドレス」という書き方です。'},
+ {g:'そのアドレス帯を遮断する',cmd:'block 198.51.100.0/24',ok:s=>s.lb.block.includes('198.51.100.0/24')||s.lb.rl,why:'いい判断です。ロードバランサーの入口で断るので、WebにもDBにも届かなくなります。サーバーを増やしていたら、DBが詰まったままで費用だけかかるところでした。'},
+ FINAL]
+};
+const READ={
+ status:'status の読み方：1行が1台です。CPU・MEM・DISK は使用率で、85%を超えたら要注意。LB列の OUT は振り分け先から外れている印です。',
+ alerts:'alerts の読み方：CRIT は今すぐ、WARN はこのままだと危ない、の意味。since は鳴り始めた時刻です。',
+ top:'top の読み方：%CPU と %MEM が高いプロセスが犯人候補です。shop-api がお店のアプリ本体です。',
+ df:'df の読み方：Use% がディスクの使用率です。100%で書き込めなくなります。',
+ du:'du の読み方：大きいファイルの順に並びます。どのファイルが場所を取っているかが分かります。',
+ logs:'logs の読み方：ERROR の行と、そこに出てくるファイル名・バージョン番号・時刻が手がかりです。',
+ deploys:'deploys の読み方：いつ、どのバージョンが出たかの記録です。障害の直前の変更をまず疑います。',
+ config:'config の読み方：アプリの設定値と、誰がいつ変えたかの記録です。',
+ curl:'curl の読み方：外からサイトを開いてみた結果です。200 は成功、5xx は失敗、SSL のエラーは証明書の問題です。',
+ cert:'cert の読み方：notAfter が証明書の期限です。',
+ 'db slow':'db slow の読み方：時間のかかっている問い合わせ（クエリ）の一覧で、上ほど重いものです。',
+ 'db conns':'db conns の読み方：DBへの同時接続数です。上限の200に達すると、新しい接続を断ります。',
+ dig:'dig の読み方：名前（shop.example.com）がどのアドレスに向いているかを見ます。'
+};
+const CON={
+ intro:[['ロードバランサー','入口に立つ交通整理役。お客さんのアクセスを複数のWebサーバーに振り分け、調子の悪いサーバーは外します。'],['Webサーバー','アプリ（shop-api）が動き、画面や注文の処理をするサーバー。台数を増やすと同時にさばける量が増えます。'],['データベース','注文や商品の情報を保存する場所。ここが遅いと、Webを増やしても全体が遅くなります。'],['監視とアラート','CPUやエラー率などの数字を見張り、しきい値を超えた状態が続くと呼び出しを鳴らす仕組みです。']],
+ deploy:[['デプロイ','新しいバージョンのアプリを本番に公開すること。障害の多くはこの直後に起きます。'],['5xxエラー','サーバー側の失敗を表す応答。500番台の番号で、お客さんには「エラーが発生しました」と出ます。'],['ロールバック','一つ前のバージョンに戻すこと。原因を直す前に、まず被害を止める応急処置です。']],
+ sale:[['CPU使用率','サーバーの計算する力をどれだけ使っているか。100%に近づくと処理が待たされ、遅延やエラーになります。'],['スケールアウト','サーバーの台数を増やして負荷を分けること。準備に数分かかるので、早めの判断が大事です。'],['キャパシティプランニング','アクセスの増え方を見積もり、必要な台数を前もって用意しておくこと。']],
+ disk:[['ディスク使用率','保存場所の埋まり具合。100%になると書き込めず、アプリが壊れます。'],['ログレベル','ログをどれだけ細かく書くかの設定。debug は全部、info は普段使いの量です。'],['ログローテーション','古いログを区切って圧縮したり消したりして、場所を空ける作業です。']],
+ leak:[['メモリリーク','使い終わったメモリを返さない不具合。時間とともに使用量が増え続けます。'],['OOM Killer','メモリが尽きたとき、OSがプログラムを強制終了して取り戻す仕組みです。'],['応急処置と恒久対策','再起動のように今の被害を止める手と、ロールバックのように原因を取り除く手。両方そろって解決です。']],
+ cert:[['サーバー証明書','「このサイトは本物」とブラウザに示す身分証。期限があり、切れると誰も入れなくなります。'],['外形監視','お客さんと同じように外からサイトを開いて確かめる監視。中の数字が正常でも気づけます。']],
+ db:[['p95レイテンシ','応答時間の目安。100回中95回はこの時間以内に返る、という値です。'],['インデックス','本の索引のように、目的の行へすぐたどり着くための仕組み。ないと全件を読むことになります。'],['Seq Scan','表を端から端まで全部読む検索方法。件数が多いと急に遅くなります。']],
+ bot:[['ボット／スクレイピング','プログラムが自動で大量にアクセスし、情報を集めること。注文は増えないのが特徴です。'],['アドレス帯（CIDR）','198.51.100.0/24 のような書き方で、まとまった範囲のIPアドレスを表します。/24 は256個です。'],['レート制限','1つのアドレスから受けるアクセス回数に上限を設けること。ボット対策の基本です。']]
+};
+function guideCheck(s){
+ if(!s.train||s.done)return false;
+ const G=GUIDE[s.sc.id];let adv=false;
+ while(s.step<G.length-1&&G[s.step].ok(s)){const st=G[s.step];s.notes.push({g:st.g,why:typeof st.why==='function'?st.why(s):st.why});s.step++;adv=true}
+ if(adv){s.paused=true;s.mp=true;if(typeof stop==='function')stop()}
+ return adv;
+}
+
 /* ========== シミュレーション ========== */
-let S=null;let timer=null;let sel=null;let view='home';let cur=null;let lastPM=null;
+let S=null;let timer=null;let sel=null;let view='home';let cur=null;let lastPM=null;let mode='train';
 const KEY='oncall-sim-v1';
 let rec={};try{rec=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){rec={}}
 function saveRec(){try{localStorage.setItem(KEY,JSON.stringify(rec))}catch(e){}}
@@ -221,8 +349,8 @@ const rnd=(a)=>1+(Math.random()-.5)*a;
 const BUDGET=43.2;
 
 function mkWeb(n){return {name:n,up:true,down:0,prov:0,cpu:30,mem:42,disk:41,fail:0,inPool:true}}
-function newSim(sc){
- const s={sc,t:0,speed:1,paused:false,webs:[mkWeb('web-01'),mkWeb('web-02')],
+function newSim(sc,train){
+ const s={sc,train:!!(train||sc.tut),step:0,notes:[],did:new Map(),seen:new Set(),mp:false,t:0,speed:1,paused:false,webs:[mkWeb('web-01'),mkWeb('web-02')],
   db:{cpu:20,qms:4,conns:40,down:0},app:{ver:'2.13.4',prev:'2.13.3',log:'info',bug:false,leak:false,q:false},
   lb:{block:[],rl:false,cert:'ok'},cert:null,atk:null,idx:{'orders.customer_id':true,'products.name':true},
   deploys:[['12/14 16:10','2.13.4','ci-bot','クーポン画面の文言修正']],cfg:[['12/08','log_level = info','admin']],
@@ -316,6 +444,7 @@ function tick(s){
  s.lost+=Math.max(0,m.exp-m.ord);
  const extra=s.webs.length-2;s.cost+=Math.max(0,extra)*3;
  evalAlerts(s);
+ if(sc.tut){guideCheck(s);return}
  const act=Object.values(s.al).filter(a=>a.on);
  if(s.start===null&&act.length)s.start=s.t;
  const healthy=m.err<.01&&m.p95<800&&m.ord>=m.exp*.85&&!act.length&&sc.ok(s);
@@ -324,6 +453,7 @@ function tick(s){
   if(s.streak>=5){finish(s,true);return}
   if(s.t-s.start>=60){finish(s,false);return}
  }else if(s.t>=20&&healthy){s.pre++;if(s.pre>=5){finish(s,true);return}}
+ guideCheck(s);
 }
 
 const RULES=[
@@ -359,8 +489,9 @@ function finish(s,ok){
  if(ok){const p=sc.par;const score=(mttr<=p?3:mttr<=p*1.6?2:1)-(s.harm.length?1:0)-(s.hints>1?1:0)-(s.hints===1?0.5:0);rank=score>=3?'S':score>=2?'A':score>=1?'B':'C'}
  const used=s.bad/BUDGET*100;
  lastPM={sc,ok,mttr,rank,lost:Math.round(s.lost),yen:Math.round(s.lost)*4200,used,cost:s.cost,harm:s.harm.slice(),hints:s.hints,ev:s.ev0.slice(),acts:s.acts.slice(),ack:s.ack,start:s.start,firstCmd:s.firstCmd,fmt:s.fmt,cmds:s.cmds};
- const order='SABC';const prev=rec[sc.id];
- if(!prev||order.indexOf(rank)<order.indexOf(prev.rank)||(ok&&!prev.ok))rec[sc.id]={rank,ok,mttr};
+ lastPM.train=s.train;lastPM.tut=!!sc.tut;
+ const order='SABC';const rk=s.train?sc.id+':t':sc.id;const prev=rec[rk];
+ if(!prev||order.indexOf(rank)<order.indexOf(prev.rank)||(ok&&!prev.ok))rec[rk]={rank,ok,mttr};
  saveRec();
  view='pm';render();
 }
@@ -371,7 +502,7 @@ function hostOf(s,h){if(!h)return null;if(h==='lb'||h==='lb-01')return 'lb';if(h
 function pct(v){return (Math.round(v*10)/10).toFixed(1).padStart(5)}
 function gb(p,tot){return (p/100*tot).toFixed(1)+'G'}
 
-function run(s,line){
+function run0(s,line){
  line=line.trim();if(!line)return;
  tout(s,'oncall@ops:~$ '+line,'c');
  if(s.done)return;
@@ -379,6 +510,7 @@ function run(s,line){
  const a=line.split(/\s+/);const c=a[0].toLowerCase();
  const W=s.webs;
  const P=(t,c2)=>tout(s,t,c2);
+ s.did.set(cmdKey(s,a),s.t);
  const need=()=>{P('使い方: '+c+' <host>   host: lb-01, '+W.map(w=>w.name).join(', ')+', db-01, cache-01','w')};
  switch(c){
  case 'help':HELP.forEach(([k,v])=>P(k.padEnd(28)+v));break;
@@ -518,6 +650,23 @@ function run(s,line){
  }
 }
 
+function cmdKey(s,a){
+ const c=a[0].toLowerCase();
+ if(['top','df','du','logs','restart','logrotate'].includes(c)){const h=hostOf(s,a[1]);return h?c+' '+({lb:'lb-01',db:'db-01',cache:'cache-01'}[h]||h):c}
+ if(c==='db'||c==='block'||c==='config'||c==='reload')return a.join(' ').toLowerCase().replace(/ lb-01$/,' lb');
+ if(c==='cert'||c==='ratelimit')return c+(a[1]?' '+a[1]:'');
+ if(c==='scale')return 'scale';
+ return c;
+}
+function run(s,line){
+ const before=s.step;run0(s,line);
+ if(!s.train||s.done||!line.trim())return;
+ const a=line.trim().split(/\s+/);const c=a[0].toLowerCase();
+ const fam=(c==='db'&&a[1])?'db '+a[1]:(c==='cert'||c==='config')&&a[1]?c+' '+a[1]:c;
+ const adv=guideCheck(s);
+ if(!adv&&s.step===before&&READ[fam]&&!s.seen.has(fam))s.notes.push({g:'読み方',why:READ[fam],read:true});
+ s.seen.add(fam);
+}
 function logs(s,h,P){
  const T=s.clock();const m=s.m;
  if(h==='lb'){
@@ -555,16 +704,20 @@ function logs(s,h,P){
 /* ========== 画面 ========== */
 const app=document.getElementById('app');
 function stop(){if(timer){clearInterval(timer);timer=null}}
-function startTimer(){stop();if(!S||S.paused||S.done)return;timer=setInterval(()=>{if(document.hidden)return;tick(S);if(view==='play')upd()},[4000,2000,1000][S.speed-1]||4000)}
+function startTimer(){stop();if(!S||S.paused||S.done)return;timer=setInterval(()=>{if(document.hidden)return;tick(S);if(view==='play')upd()},(S.train?[6000,3000,1500]:[4000,2000,1000])[S.speed-1]||4000)}
 
+function cleared(id){return !!((rec[id]&&rec[id].ok)||(rec[id+':t']&&rec[id+':t'].ok))}
 function home(){
  stop();view='home';
- const done=SC.filter(x=>rec[x.id]&&rec[x.id].ok).length;
- app.innerHTML='<section class="hero"><div class="in"><div><h2>今夜のオンコール当番は、あなたです</h2><p>ECサイト「shop.example.com」の運用担当として、リアルタイムに進む障害に対応します。監視ダッシュボードとアラートを見て、ターミナルで調べ、手を打つ。正解の選択肢はありません。止まっている間も注文は失われていきます。</p><button class="btn" id="goFirst" type="button">'+(done?'次のシナリオへ':'最初のシナリオを始める')+'</button></div>'
+ const done=SC.filter(x=>cleared(x.id)).length;
+ const first=!cleared('intro');
+ const glossary=[];SC.forEach(x=>(CON[x.id]||[]).forEach(c=>glossary.push(c)));
+ app.innerHTML='<section class="hero"><div class="in"><div><h2>今夜のオンコール当番は、あなたです</h2><p>ECサイト「shop.example.com」の運用担当として、リアルタイムに進む障害に対応します。監視ダッシュボードとアラートを見て、ターミナルで調べ、手を打つ。初めてなら、ガイドが一歩ずつ教える「訓練モード」から始めましょう。</p><button class="btn" id="goFirst" type="button">'+(first?'研修から始める':done<SC.length?'次のシナリオへ':'好きなシナリオを選ぶ')+'</button></div>'
  +'<div class="shot mono"><div class="l"><span class="dot c"></span>CRIT  HighErrorRate api  5xx 9.2%</div><div class="l"><span class="dot w"></span>WARN  HighCPU web-01  97%</div><div style="color:#6fd8b5;margin-top:10px">oncall@ops:~$ deploys</div><div>14:03  2.14.0  ci-bot  クーポンの併用ルールを変更</div><div style="color:#6fd8b5">oncall@ops:~$ rollback</div><div>2.14.0 → 2.13.4 に戻しています…</div></div></div></section>'
- +'<div class="wrap"><div class="h3">シナリオ</div><p class="sub">クリア '+done+' / '+SC.length+'。どれからでも始められます。</p><div class="cards">'
- +SC.map(x=>{const r=rec[x.id];return '<button class="sc" type="button" data-sc="'+x.id+'"><small>難易度 '+'●'.repeat(x.lv)+'○'.repeat(3-x.lv)+' ・ 開始 '+x.start+'</small><b>'+esc(x.name)+'</b><small>'+esc(x.story.slice(0,58))+'…</small><div class="meta">'+(r?'<span class="rank">評価 '+r.rank+'</span><span class="tag">'+(r.ok?'復旧 '+r.mttr+'分':'時間切れ')+'</span>':'<span class="tag">未プレイ</span>')+'</div></button>'}).join('')
- +'</div><div class="h3">遊び方</div><div class="cards"><div class="page"><b>1. 状況をつかむ</b><p class="sub">呼び出しの内容とダッシュボードを見て、どこがおかしいかの見当をつけます。</p></div><div class="page"><b>2. ターミナルで調べる</b><p class="sub">status、top、df、logs、deploys などで証拠を集めます。キーボードがなくても、下のボタンで入力できます。</p></div><div class="page"><b>3. 手を打って見届ける</b><p class="sub">スケール、ロールバック、設定変更などで直し、アラートが消えて5分安定すれば復旧です。最後にポストモーテム（振り返り）が出ます。</p></div></div>'
+ +'<div class="wrap"><div class="h3">シナリオ</div><p class="sub">クリア '+done+' / '+SC.length+'。上から順に進むと、必要な知識が少しずつ身につきます。</p><div class="cards">'
+ +SC.map((x,k)=>{const r=rec[x.id],rt=rec[x.id+':t'];const tags=x.tut?(rt&&rt.ok?'<span class="tag t">研修済み</span>':'<span class="tag">まずはここから</span>'):(rt&&rt.ok?'<span class="tag t">訓練クリア</span>':'')+(r?'<span class="rank">本番 評価 '+r.rank+'</span><span class="tag">'+(r.ok?'復旧 '+r.mttr+'分':'時間切れ')+'</span>':'')+(!r&&!(rt&&rt.ok)?'<span class="tag">未プレイ</span>':'');return '<button class="sc" type="button" data-sc="'+x.id+'"><small>'+(k+1)+'. '+(x.tut?'入門':'難易度 '+'●'.repeat(x.lv)+'○'.repeat(3-x.lv))+' ・ 開始 '+x.start+'</small><b>'+esc(x.name)+'</b><small>'+esc(x.story.slice(0,58))+'…</small><div class="meta">'+tags+'</div></button>'}).join('')
+ +'</div><div class="h3">遊び方</div><div class="cards"><div class="page"><b>訓練モード</b><p class="sub">ガイドが次にやることと、その理由を教えます。区切りごとに時間が止まるので、慌てずに読めます。</p></div><div class="page"><b>本番モード</b><p class="sub">ガイドなし。時間は止まらず、復旧までの速さで評価が付きます。訓練でつかんだ手順を自力で試しましょう。</p></div><div class="page"><b>終わったら振り返り</b><p class="sub">失った注文、原因、ベテランならどう動いたかをまとめたポストモーテムが出ます。</p></div></div>'
+ +'<div class="h3">用語ノート</div><p class="sub">シナリオに出てくる言葉です。</p><div class="cons">'+glossary.map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('')+'</div>'
  +'<p class="sub" style="margin-top:22px">記録はこのブラウザにだけ残ります。登場する会社・アドレスは架空です。</p></div>';
  window.scrollTo(0,0);
 }
@@ -572,19 +725,25 @@ function home(){
 function brief(id){
  stop();view='brief';cur=SC.find(x=>x.id===id);
  const sc=cur;
- app.innerHTML='<div class="wrap"><div class="brief"><div class="page"><div class="pager"><small>呼び出し ・ '+sc.start+' ・ shop.example.com</small><b>'+esc(sc.page)+'</b></div><h2 style="font-size:28px">'+esc(sc.name)+'</h2><p>'+esc(sc.story)+'</p><h3>あなたの役割</h3><p style="margin:0">オンコール当番として、サービスをできるだけ早く元に戻します。原因の修正は開発チームに渡せますが、止血はあなたの仕事です。</p><h3>復旧の条件</h3><p style="margin:0">アラートがすべて消え、エラー率とレイテンシが正常なまま5分続くこと。アラートが鳴ってから60分で時間切れです。</p><div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" type="button" id="goPlay">対応を始める</button><button class="btn2" type="button" id="homeBtn2">戻る</button></div></div>'
- +'<div class="page"><h3 style="margin-top:0">構成</h3><p class="sub" style="margin-top:0">利用者 → DNS → ロードバランサー lb-01 → Webサーバー web-01, web-02（アプリ shop-api）→ データベース db-01 ／ キャッシュ cache-01</p><h3>よく使うコマンド</h3><ul>'+HELP.slice(0,13).map(h=>'<li><span class="kbd">'+esc(h[0])+'</span> '+h[1]+'</li>').join('')+'</ul><h3>時間の進み方</h3><p class="sub" style="margin-top:0">標準は4秒で1分。画面上の一時停止と倍速で変えられます。調べている間も時間は進みます。</p></div></div></div>';
+ const trained=rec[sc.id+':t']&&rec[sc.id+':t'].ok;
+ const cons=(CON[sc.id]||[]).map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('');
+ const modes=sc.tut?'<div class="acts" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" type="button" id="goPlay" data-mode="train">研修を始める</button><button class="btn2" type="button" id="homeBtn2">戻る</button></div>'
+  :'<div class="modes"><button class="mode'+(trained?'':' rec')+'" type="button" id="goPlay" data-mode="train"><b>訓練で始める</b><small>ガイド付き。区切りごとに時間が止まり、次の一手と理由を教えます。</small></button><button class="mode'+(trained?' rec':'')+'" type="button" id="goPlayReal" data-mode="real"><b>本番で始める</b><small>ガイドなし。時間は止まらず、復旧の速さで評価が付きます。</small></button></div><div style="margin-top:12px"><button class="btn2" type="button" id="homeBtn2">戻る</button></div>';
+ app.innerHTML='<div class="wrap"><div class="brief"><div class="page"><div class="pager"'+(sc.tut?' style="background:var(--blue)"':'')+'><small>'+(sc.tut?'シフト開始':'呼び出し')+' ・ '+sc.start+' ・ shop.example.com</small><b>'+esc(sc.page)+'</b></div><h2 style="font-size:28px">'+esc(sc.name)+'</h2><p>'+esc(sc.story)+'</p>'
+ +(sc.tut?'<h3>この研修でやること</h3><p style="margin:0">ガイドに沿って、調べるコマンドを6つ試します。数分で終わります。</p>':'<h3>あなたの役割</h3><p style="margin:0">オンコール当番として、サービスをできるだけ早く元に戻します。原因の修正は開発チームに渡せますが、止血はあなたの仕事です。</p><h3>復旧の条件</h3><p style="margin:0">アラートがすべて消え、エラー率とレイテンシが正常なまま5分続くこと。アラートが鳴ってから60分で時間切れです。</p>')
+ +modes+'</div>'
+ +'<div class="page"><h3 style="margin-top:0">この回で出てくる言葉</h3><div class="cons">'+cons+'</div><h3>構成</h3><p class="sub" style="margin-top:0">利用者 → DNS → ロードバランサー lb-01 → Webサーバー web-01, web-02（アプリ shop-api）→ データベース db-01 ／ キャッシュ cache-01</p><h3>時間の進み方</h3><p class="sub" style="margin-top:0">本番は4秒で1分、訓練は6秒で1分。画面上の一時停止と倍速で変えられます。</p></div></div></div>';
  window.scrollTo(0,0);
 }
 
 function play(){
- S=newSim(cur);view='play';sel='web-01';
+ S=newSim(cur,mode==='train');view='play';sel='web-01';mentorKey='';
  tout(S,'shop.example.com 運用コンソール。help でコマンド一覧。','m');
- tout(S,'['+S.clock()+'] 呼び出し: '+cur.page,'e');
+ tout(S,'['+S.clock()+'] '+(cur.tut?'シフト開始: ':'呼び出し: ')+cur.page,cur.tut?'g':'e');
  app.innerHTML='<div class="bar"><span class="clock" id="clk"></span><div class="kpi"><small>注文／分</small><b id="kOrd"></b></div><div class="kpi"><small>失った注文</small><b id="kLost"></b></div><div class="kpi"><small>エラー予算の残り</small><b id="kBud"></b></div><div class="kpi"><small>対応時間</small><b id="kTime"></b></div><div class="sp"><button type="button" data-sp="0" title="一時停止">||</button><button type="button" data-sp="1">1x</button><button type="button" data-sp="2">2x</button><button type="button" data-sp="3">4x</button></div></div>'
- +'<div class="grid"><div class="col"><div class="box"><h3><span>サービス全体（直近40分）</span><span id="slo"></span></h3><div class="charts" id="charts"></div></div><div class="box"><h3><span>構成と各サーバー</span><span>タップで選択</span></h3><div class="topo" id="topo"></div></div><div class="box"><h3><span>アラート</span><span id="alc"></span></h3><div class="al" id="al"></div></div></div>'
- +'<div class="col"><div class="term"><div class="out" id="out" aria-live="polite"></div><form class="inp" id="frm"><span>$</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="コマンドを入力（例: status）"><button type="submit">実行</button></form></div><div class="box"><div class="chips" id="chips"></div></div></div></div>';
- S.paused=false;S.speed=1;upd(true);startTimer();
+ +'<div class="grid'+(S.train?' train':'')+'"><div class="col"><div class="box"><h3><span>サービス全体（直近40分）</span><span id="slo"></span></h3><div class="charts" id="charts"></div></div><div class="box"><h3><span>構成と各サーバー</span><span>タップで選択</span></h3><div class="topo" id="topo"></div></div><div class="box"><h3><span>アラート</span><span id="alc"></span></h3><div class="al" id="al"></div></div></div>'
+ +'<div class="col right">'+(S.train?'<div class="mentor" id="mentor"></div>':'')+'<div class="term"><div class="out" id="out" aria-live="polite"></div><form class="inp" id="frm"><span>$</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="コマンドを入力（例: status）"><button type="submit">実行</button></form></div><div class="box"><div class="chips" id="chips"></div></div></div></div>';
+ S.speed=1;S.paused=!!S.train;S.mp=!!S.train;upd(true);startTimer();
  window.scrollTo(0,0);
 }
 
@@ -615,7 +774,7 @@ function upd(force){
  const act=Object.values(s.al).filter(a=>a.on).sort((a,b)=>(a.sv===b.sv?0:a.sv==='crit'?-1:1));
  g('alc').textContent=act.length?act.length+'件':'';
  g('al').innerHTML=act.length?act.map(a=>'<div class="a"><span class="sv '+a.sv+'">'+(a.sv==='crit'?'CRIT':'WARN')+'</span><span><b class="mono" style="font-size:13px">'+a.name+'</b> '+esc(a.tg)+'<br><small style="color:var(--mut)">'+a.desc+'</small></span><span class="ti">'+s.fmt(a.since)+'〜</span></div>').join(''):'<p class="empty">鳴っているアラートはありません</p>';
- renderOut();renderChips(force);
+ renderOut();renderChips(force);renderMentor(force);
 }
 let outN=-1;
 function renderOut(){
@@ -628,24 +787,55 @@ function renderOut(){
 }
 let chipSel=null;
 function renderChips(force){
- if(!force&&chipSel===sel+S.webs.length)return;chipSel=sel+S.webs.length;
+ const gs=S.train&&GUIDE[S.sc.id][S.step];const nx=gs&&gs.cmd&&(!gs.ready||gs.ready(S))?gs.cmd:'';
+ if(!force&&chipSel===sel+S.webs.length+nx)return;chipSel=sel+S.webs.length+nx;
+ const isN=c=>nx&&(c.trim()===nx||(c.endsWith(' ')&&nx.startsWith(c))||(c.startsWith('scale web')&&nx.startsWith('scale web')));
  const h=sel||'web-01';
  const look=['status','alerts','deploys','config','curl','cert','db slow','db conns','logs lb-01'];
  const host=['top '+h,'df '+h,'du '+h,'logs '+h];
  const fix=['scale web '+Math.min(6,S.webs.length+1),'restart '+h,'rollback','config log_level info','logrotate '+h,'db index ','cert renew','reload lb','block ','ratelimit on'];
- document.getElementById('chips').innerHTML='<b>全体を見る</b>'+look.map(c=>'<button type="button" class="chip" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
- +'<b>選んだサーバー（'+esc(h)+'）を調べる</b>'+host.map(c=>'<button type="button" class="chip" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
- +'<b>手を打つ（入力欄に入ります。実行で確定）</b>'+fix.map(c=>'<button type="button" class="chip act" data-fill="'+esc(c)+'">'+esc(c.trim())+(c.endsWith(' ')?' …':'')+'</button>').join('')
+ document.getElementById('chips').innerHTML='<b>全体を見る</b>'+look.map(c=>'<button type="button" class="chip'+(isN(c)?' next':'')+'" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
+ +'<b>選んだサーバー（'+esc(h)+'）を調べる</b>'+host.map(c=>'<button type="button" class="chip'+(isN(c)?' next':'')+'" data-cmd="'+esc(c)+'">'+esc(c)+'</button>').join('')
+ +'<b>手を打つ（入力欄に入ります。実行で確定）</b>'+fix.map(c=>'<button type="button" class="chip act'+(isN(c)?' next':'')+'" data-fill="'+esc(c)+'">'+esc(c.trim())+(c.endsWith(' ')?' …':'')+'</button>').join('')
  +'<b>その他</b><button type="button" class="chip" data-cmd="help">help</button><button type="button" class="chip" data-cmd="hint">hint</button><button type="button" class="chip" data-cmd="clear">clear</button><button type="button" class="chip" data-giveup="1">あきらめる</button>';
 }
 
+let mentorKey='';
+function renderMentor(force){
+ const el=document.getElementById('mentor');if(!el||!S||!S.train)return;
+ const G=GUIDE[S.sc.id];const st=G[S.step];
+ const key=S.step+'|'+S.notes.length+'|'+S.paused+'|'+S.done+'|'+(!st.ready||st.ready(S));
+ if(!force&&key===mentorKey)return;mentorKey=key;
+ const n=G.length-1;const pr=Math.min(S.step,n);
+ const last=S.notes[S.notes.length-1];
+ const older=S.notes.slice(0,-1).filter(x=>!x.read);
+ let h='<div class="mhead"><b>'+(S.sc.tut?'研修':'訓練モード')+'</b><span>ステップ '+Math.min(S.step+1,n+1)+' / '+(n+1)+'</span></div><div class="prog"><i style="width:'+(pr/n*100).toFixed(0)+'%"></i></div>';
+ if(!last)h+='<div class="mnote"><small>はじめに</small><p>ガイドが次にやることを一つずつ示します。区切りごとに時間が止まるので、落ち着いて読めます。</p></div>';
+ if(last)h+='<div class="mnote"><small>'+(last.read?'読み方':'できました：'+esc(last.g))+'</small><p>'+esc(last.why.replace(/^[^：]+の読み方：/,''))+'</p></div>';
+ const rdy=!st.ready||st.ready(S);const tip=rdy?st.tip:st.wait;
+ h+='<div class="mnext"><small>'+(st.end?'おつかれさまでした':'次にやること')+'</small><b>'+esc(st.g)+'</b>'+(tip?'<p>'+esc(tip)+'</p>':'')+'</div><div class="mbtns">';
+ if(st.cmd&&rdy)h+='<button class="btn" type="button" data-run="'+esc(st.cmd)+'">実行する：<code>'+esc(st.cmd)+'</code></button>';
+ if(st.end)h+='<button class="btn" type="button" data-tutend="1">研修を終える</button>';
+ else if(S.paused)h+='<button class="btn2" type="button" data-resume="1">時間を再開する</button>';
+ h+='</div>';
+ if(S.paused&&!st.end)h+='<p class="sub" style="margin:0;font-size:13px">時間は止まっています。止まったままでもコマンドは打てます。'+(st.cmd?'自分で入力欄に打っても、下の青い枠のボタンを押しても進めます。':'')+'</p>';
+ if(older.length)h+='<details><summary>これまでの解説（'+older.length+'）</summary>'+older.map(x=>'<p><b>'+esc(x.g)+'</b>：'+esc(x.why)+'</p>').join('')+'</details>';
+ el.innerHTML=h;
+}
 function pmView(){
  const p=lastPM;const sc=p.sc;view='pm';
  const f=p.fmt;
- app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>ポストモーテム ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">'+(p.ok?(p.start===null?'未然に防止 評価 ':'復旧 評価 ')+p.rank:'時間切れ')+'</div><p style="color:#b6bfcc;margin:8px 0 0">'+(p.ok?(p.start===null?'アラートが鳴る前に手を打ち、障害を防ぎました。':'目安の復旧時間は'+sc.par+'分です。'):'アラートから60分以内に復旧できませんでした。')+'</p><div class="nums"><div><small>復旧までの時間（MTTR）</small><b>'+(p.start===null?'—':p.mttr+'分')+'</b></div><div><small>最初の調査まで</small><b>'+(p.firstCmd===null||p.start===null?'—':Math.max(0,p.firstCmd-p.start)+'分')+'</b></div><div><small>失った注文</small><b>'+p.lost.toLocaleString()+'件</b></div><div><small>売上への影響（平均4,200円）</small><b>約'+Math.round(p.yen/10000).toLocaleString()+'万円</b></div><div><small>使ったエラー予算</small><b>'+p.used.toFixed(1)+'%</b></div><div><small>追加サーバー費</small><b>'+p.cost.toLocaleString()+'円</b></div></div></div>'
+ const nx=SC[SC.indexOf(sc)+1];
+ if(p.tut){
+  app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>研修 ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">研修完了</div><p style="color:#b6bfcc;margin:8px 0 0">調べるコマンドの基本がそろいました。次は本物の障害を、ガイド付きで解いてみましょう。</p></div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+(nx?'<button class="btn" type="button" data-sc="'+nx.id+'">次へ：'+esc(nx.name)+'</button>':'')+'<button class="btn2" type="button" id="homeBtn3">シナリオ一覧</button></div></div>'
+  +'<div class="page"><h3 style="margin-top:0">覚えたコマンド</h3><ul>'+GUIDE.intro.filter(x=>x.cmd).map(x=>'<li><span class="kbd">'+esc(x.cmd)+'</span> '+esc(x.g)+'</li>').join('')+'</ul><h3>この研修で出てきた言葉</h3><div class="cons">'+CON.intro.map(c=>'<div class="con"><b>'+esc(c[0])+'</b><p>'+esc(c[1])+'</p></div>').join('')+'</div></div></div></div>';
+  window.scrollTo(0,0);return;
+ }
+ app.innerHTML='<div class="wrap"><div class="pm"><div><div class="res"><small>ポストモーテム ・ '+esc(sc.name)+'</small><div class="big" style="margin-top:6px">'+(p.ok?(p.train?(p.start===null?'未然に防止':'訓練クリア'):(p.start===null?'未然に防止 評価 ':'復旧 評価 ')+p.rank):'時間切れ')+'</div><p style="color:#b6bfcc;margin:8px 0 0">'+(p.ok?(p.start===null?'アラートが鳴る前に手を打ち、障害を防ぎました。':'目安の復旧時間は'+sc.par+'分です。'):'アラートから60分以内に復旧できませんでした。')+'</p><div class="nums"><div><small>復旧までの時間（MTTR）</small><b>'+(p.start===null?'—':p.mttr+'分')+'</b></div><div><small>最初の調査まで</small><b>'+(p.firstCmd===null||p.start===null?'—':Math.max(0,p.firstCmd-p.start)+'分')+'</b></div><div><small>失った注文</small><b>'+p.lost.toLocaleString()+'件</b></div><div><small>売上への影響（平均4,200円）</small><b>約'+Math.round(p.yen/10000).toLocaleString()+'万円</b></div><div><small>使ったエラー予算</small><b>'+p.used.toFixed(1)+'%</b></div><div><small>追加サーバー費</small><b>'+p.cost.toLocaleString()+'円</b></div></div>'+(p.train?'<p style="color:#b6bfcc;margin:12px 0 0;font-size:14px">訓練モードの記録です。本番の評価には入りません。次は同じシナリオを、ガイドなしの本番で試してみましょう。</p>':'')+'</div>'
  +(p.harm.length?'<div class="page" style="margin-top:14px"><h3 style="margin-top:0;color:var(--acck)">裏目に出た操作</h3><ul>'+[...new Set(p.harm)].map(h=>'<li>'+esc(h)+'</li>').join('')+'</ul></div>':'')
  +'<div class="page" style="margin-top:14px"><h3 style="margin-top:0">原因</h3><p style="margin:0">'+esc(sc.cause)+'</p><h3>ベテランならこう動く</h3><ul>'+sc.ideal.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><h3>再発を防ぐには</h3><ul>'+sc.learn.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'
- +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="button" data-sc="'+sc.id+'">もう一度</button>'+(SC.indexOf(sc)<SC.length-1?'<button class="btn2" type="button" data-sc="'+SC[SC.indexOf(sc)+1].id+'">次のシナリオ</button>':'')+'<button class="btn2" type="button" id="homeBtn3">シナリオ一覧</button></div></div>'
+ +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+(p.train&&p.ok?'<button class="btn" type="button" data-real="'+sc.id+'">本番で挑戦</button><button class="btn2" type="button" data-sc="'+sc.id+'">もう一度</button>':'<button class="btn" type="button" data-sc="'+sc.id+'">もう一度</button>')+(nx?'<button class="btn2" type="button" data-sc="'+nx.id+'">次のシナリオ</button>':'')+'<button class="btn2" type="button" id="homeBtn3">シナリオ一覧</button></div></div>'
  +'<div class="page"><h3 style="margin-top:0">タイムライン</h3><ul class="tl">'+p.ev.slice(0,80).map(e=>'<li class="'+e.cls+'"><span>'+f(e.t)+'</span><div>'+esc(e.k)+'：'+esc(e.txt)+'</div></li>').join('')+'</ul><p class="sub">コマンド '+p.cmds+'回 ・ ヒント '+p.hints+'回</p></div></div></div>';
  window.scrollTo(0,0);
 }
@@ -657,11 +847,15 @@ function exec(line){if(!S)return;run(S,line);upd();const o=document.getElementBy
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='homeBtn'||b.id==='homeBtn2'||b.id==='homeBtn3'){stop();S=null;home();return}
- if(b.id==='goFirst'){const n=SC.find(x=>!(rec[x.id]&&rec[x.id].ok))||SC[0];brief(n.id);return}
+ if(b.id==='goFirst'){const n=SC.find(x=>!cleared(x.id))||SC[0];brief(n.id);return}
  if(d.sc){brief(d.sc);return}
- if(b.id==='goPlay'){outN=-1;chipSel=null;play();return}
+ if(b.id==='goPlay'||b.id==='goPlayReal'){mode=d.mode==='real'?'real':'train';outN=-1;chipSel=null;play();return}
+ if(d.real){cur=SC.find(x=>x.id===d.real);mode='real';outN=-1;chipSel=null;play();return}
  if(!S)return;
- if(d.sp!==undefined){const v=+d.sp;if(v===0)S.paused=true;else{S.paused=false;S.speed=v}startTimer();upd();return}
+ if(d.sp!==undefined){const v=+d.sp;if(v===0)S.paused=true;else{S.paused=false;S.mp=false;S.speed=v}startTimer();upd();return}
+ if(d.resume){S.paused=false;S.mp=false;startTimer();upd(true);return}
+ if(d.tutend){finish(S,true);return}
+ if(d.run){exec(d.run);const o=document.getElementById('out');if(o&&o.scrollIntoView){const r=o.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)o.scrollIntoView({block:'center'})}return}
  if(d.host){sel=d.host;upd(true);return}
  if(d.cmd){exec(d.cmd);return}
  if(d.fill!==undefined){const i=document.getElementById('cmd');i.value=d.fill;i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(_){}return}
@@ -670,7 +864,7 @@ document.addEventListener('click',e=>{
 const hist=[];let hi=0;
 document.addEventListener('submit',e=>{if(e.target.id!=='frm')return;e.preventDefault();const i=document.getElementById('cmd');const v=i.value;if(v.trim()){hist.push(v);hi=hist.length}i.value='';exec(v)});
 document.addEventListener('keydown',e=>{if(e.target.id!=='cmd')return;if(e.key==='ArrowUp'&&hi>0){hi--;e.target.value=hist[hi];e.preventDefault()}else if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);e.target.value=hist[hi]||'';e.preventDefault()}});
-window.__sim={SC,newSim,tick,run,get S(){return S},set S(v){S=v},get rec(){return rec}};
+window.__sim={SC,GUIDE,newSim,tick,run,upd,get S(){return S},set S(v){S=v},get rec(){return rec}};
 home();
 }
 </script>
