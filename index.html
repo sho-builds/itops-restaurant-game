@@ -166,7 +166,104 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-o
 .mentor.top{margin:14px max(14px,2.5vw) 0;max-width:1472px}
 @media (max-width:980px){.grid,.brief,.pm,.hero .in{grid-template-columns:minmax(0,1fr)}.out{height:46vh}.toguide{display:block}}
 @media (max-width:520px){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ch b{font-size:16px}.clock{font-size:18px}}
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* 監視ツール（Grafana / Datadog 風のダーク UI） */
+.obs{--ob:#111217;--op:#181b1f;--ol:#2c3038;--ot:#d8d9e0;--om:#8e93a0;color-scheme:dark;background:var(--ob);color:var(--ot);border:1px solid #24272e;border-radius:10px;overflow:hidden}
+.obar{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--ol);background:#0b0c0e;font-size:13px;min-height:42px}
+.obar b{font-size:14px;font-weight:600}
+.ologo{width:18px;height:18px;border-radius:5px;flex:none;background:conic-gradient(from 210deg,#f2495c,#ff9830,#fade2a,#f2495c)}
+.ocrumb{color:var(--om);font-size:12.5px}
+.ocrumb em{font-style:normal;color:var(--ot)}
+.osp{flex:1 1 auto}
+.olive{display:inline-flex;align-items:center;gap:6px;color:var(--om);font-size:12px}
+.olive i{width:8px;height:8px;border-radius:50%;background:#73bf69;animation:opulse 2s infinite}
+.olive.off i{background:#8e93a0;animation:none}
+@keyframes opulse{0%{box-shadow:0 0 0 0 rgba(115,191,105,.6)}70%{box-shadow:0 0 0 7px rgba(115,191,105,0)}100%{box-shadow:0 0 0 0 rgba(115,191,105,0)}}
+.opill{border:1px solid var(--ol);border-radius:4px;padding:2px 8px;font:12px "JetBrains Mono",monospace;background:var(--op);color:var(--ot)}
+.otabs{display:flex;gap:2px;padding:0 6px;border-bottom:1px solid var(--ol);overflow-x:auto;background:#0f1013}
+.obs .tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--om);min-height:44px;padding:0 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.obs .tab.on{color:var(--ot);border-bottom-color:#ff9830;background:none}
+.obs .tab:hover{color:var(--ot)}
+.obody{padding:10px}
+.dash{display:flex;flex-direction:column;gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.pns{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.pn{background:var(--op);border:1px solid var(--ol);border-radius:4px;padding:8px 10px}
+.pt{font-size:12.5px;font-weight:600;color:var(--ot);display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-bottom:4px}
+.pts{font-weight:400;color:var(--om);font-size:12px}
+.pn svg{display:block;width:100%;height:auto}
+.pn .gl{stroke:#262a31;stroke-width:1}
+.pn .ax{fill:#8e93a0;font:10.5px "JetBrains Mono",monospace}
+.lg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--om);margin-top:2px}
+.lg span{display:inline-flex;align-items:center;gap:5px}
+.lg i{width:12px;height:3px;border-radius:2px}
+.lg b{color:var(--ot);font:500 12px "JetBrains Mono",monospace}
+.stat{position:relative;overflow:hidden;border-radius:4px;padding:8px 10px 10px;min-height:88px;background:var(--sc);background:linear-gradient(135deg,color-mix(in srgb,var(--sc) 72%,#000),var(--sc));color:#fff}
+.stat .pt{color:rgba(255,255,255,.92);position:relative;z-index:1;margin:0}
+.stat b{position:relative;z-index:1;display:block;font:700 26px/1.15 "JetBrains Mono",monospace;margin-top:4px;white-space:nowrap}
+.stat small{position:relative;z-index:1;font-size:11.5px;opacity:.9}
+.stat svg{position:absolute;left:0;bottom:0;width:100%;height:48%}
+.onote{font-size:12.5px;color:var(--om);margin:0}
+.hmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.tile{border:0;border-radius:4px;min-height:66px;color:#fff;text-align:left;padding:8px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.tile b{font:600 12.5px "JetBrains Mono",monospace}
+.tile span{font:700 18px "JetBrains Mono",monospace}
+.tile:hover{filter:brightness(1.15)}
+.hmsel{display:flex;gap:4px;align-items:center;font-weight:400;color:var(--om);font-size:12px}
+.hmsel button{background:var(--ob);border:1px solid var(--ol);color:var(--om);border-radius:4px;min-height:32px;padding:0 10px;font-size:12px}
+.hmsel button.on{color:var(--ot);border-color:#5794f2;background:#1d2738}
+.hleg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--om);margin-top:6px}
+.hleg i{flex:0 0 110px;height:6px;border-radius:3px;background:linear-gradient(90deg,hsl(130 58% 38%),hsl(65 58% 38%),hsl(0 58% 38%))}
+.otb{width:100%;border-collapse:collapse}
+.otb th{color:var(--om);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--ol);white-space:nowrap;font-size:12px}
+.otb td{padding:4px 8px;border-bottom:1px solid #22252b;white-space:nowrap;font:12.5px "JetBrains Mono",monospace;vertical-align:middle}
+.otb tr:last-child td{border-bottom:0}
+.otb td button{background:none;border:0;color:#6e9fff;font:600 12.5px "JetBrains Mono",monospace;padding:4px 0;min-height:40px;text-align:left}
+.otb td button small{display:block;color:var(--om);font:400 11px "IBM Plex Sans JP",sans-serif}
+.otb .w{color:#ff9830;font-weight:700}.otb .c{color:#f2495c;font-weight:700}
+.gz{display:flex;align-items:center;gap:6px;min-width:100px}
+.gz s{flex:1;height:6px;background:#2a2e35;border-radius:3px;overflow:hidden;display:block;text-decoration:none}
+.gz s i{display:block;height:100%}
+.gz em{font-style:normal;min-width:3em;text-align:right}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:1px 7px;font:600 11.5px "IBM Plex Sans JP",sans-serif;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{color:#73bf69;background:rgba(115,191,105,.13)}
+.pill.bad{color:#f2495c;background:rgba(242,73,92,.15)}
+.pill.mute{color:#a0a5b0;background:rgba(142,147,160,.15)}
+.hpick{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch}
+.hpick .var{background:#22252b;border:1px solid var(--ol);border-radius:4px;padding:0 10px;display:flex;align-items:center;font:12px "JetBrains Mono",monospace;color:#6e9fff}
+.obs .hp{background:var(--op);border:1px solid var(--ol);border-radius:4px;color:var(--om);min-height:40px;padding:0 10px;font:12.5px "JetBrains Mono",monospace}
+.obs .hp.on{color:var(--ot);background:#1d2738;border-color:#5794f2;font-weight:600}
+.hhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hhead b{font-size:16px;margin-right:2px}
+.tagc{border:1px solid var(--ol);border-radius:4px;padding:1px 7px;font:11.5px "JetBrains Mono",monospace;color:#b6bac4;background:var(--ob)}
+.tagc.bad{color:#f2495c;border-color:#5b2a33}
+.dub{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,34%) 3.4em;gap:6px 10px;align-items:center;font:12px "JetBrains Mono",monospace}
+.dub>span:first-child,.dub>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dub s{height:8px;background:#2a2e35;border-radius:2px;overflow:hidden;display:block;text-decoration:none}
+.dub s i{display:block;height:100%;background:linear-gradient(90deg,#3274d9,#5794f2)}
+.obs .topo{padding:10px}
+.obs .node{background:var(--op);border-color:var(--ol);color:var(--ot);border-radius:6px}
+.obs .node .st{color:var(--om)}
+.obs .arrow{color:#5b606b}
+.obs .dot{background:#73bf69}.obs .dot.w{background:#ff9830}.obs .dot.c{background:#f2495c}.obs .dot.x{background:#6b707a}
+.obs .al{padding:8px;max-height:300px}
+.obs .a{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--op);border:1px solid var(--ol);border-left:3px solid #ff9830;border-radius:4px;padding:8px 10px;color:var(--ot)}
+.obs .a.crit{border-left-color:#f2495c}
+.abody{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.atop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.atop b{font-size:13.5px}
+.ast{font:700 10.5px "JetBrains Mono",monospace;padding:1px 6px;border-radius:3px;background:rgba(255,152,48,.18);color:#ff9830;text-transform:uppercase;letter-spacing:.03em}
+.ast.crit{background:rgba(242,73,92,.18);color:#f2495c}
+.lbls{display:flex;flex-wrap:wrap;gap:4px}
+.lbls span{font:11px "JetBrains Mono",monospace;background:#22252b;border:1px solid var(--ol);border-radius:3px;padding:0 5px;color:#b6bac4}
+.obs .a small{color:var(--om);font-size:12.5px}
+.obs .a .ti{color:var(--om);text-align:right;font-size:11.5px;line-height:1.4}
+.obs .ahelp{color:var(--ot);border-top-color:var(--ol)}
+.obs .empty{color:var(--om);display:flex;gap:8px;align-items:center;margin:4px}
+.obs .tab.next,.obs .hp.next,.obs .a.next,.obs .node.next,.tile.next{box-shadow:0 0 0 2px #6aa6ff inset;border-color:#6aa6ff}
+.tile.next{box-shadow:0 0 0 3px #9cc2ff inset}
+@media (max-width:520px){.stat b{font-size:21px}.obar .opill:not(#slo){display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}.olive i{animation:none}}
 </style>
 </head>
 <body>
@@ -769,53 +866,121 @@ function play(){
  tout(S,'['+S.clock()+'] '+(cur.tut?'シフト開始: ':'呼び出し: ')+cur.page,cur.tut?'g':'e');
  app.innerHTML='<div class="bar"><span class="clock" id="clk"></span><div class="kpi"><small>注文／分</small><b id="kOrd"></b></div><div class="kpi"><small>失った注文</small><b id="kLost"></b></div><div class="kpi"><small>エラー予算の残り</small><b id="kBud"></b></div><div class="kpi"><small>対応時間</small><b id="kTime"></b></div><div class="sp"><button type="button" data-sp="0" title="一時停止">||</button><button type="button" data-sp="1">1x</button><button type="button" data-sp="2">2x</button><button type="button" data-sp="3">4x</button></div></div>'
  +(S.train?'<div class="mentor top" id="mentor"></div><button type="button" class="toguide" data-toguide="1">ガイドを見る</button>':'')
- +'<div class="grid'+(S.train?' train':'')+'"><div class="col"><div class="box" id="mon"><h3><span>監視ツール</span><span id="slo"></span></h3><div class="tabs" id="tabs"></div><div id="monBody"></div></div><div class="box"><h3><span>構成図</span><span>タップで詳細</span></h3><div class="topo" id="topo"></div></div><div class="box" id="albox"><h3><span>アラート</span><span id="alc"></span></h3><div class="al" id="al"></div></div></div>'
+ +'<div class="grid'+(S.train?' train':'')+'"><div class="col"><div class="obs" id="mon"><div class="obar"><span class="ologo" aria-hidden="true"></span><b>Observe</b><span class="ocrumb">ダッシュボード / shop-api / <em id="odash"></em></span><span class="osp"></span><span class="olive" id="olive"><i></i>ライブ</span><span class="opill">直近40分</span><span class="opill" id="slo"></span></div><div class="otabs" id="tabs"></div><div class="obody" id="monBody"></div></div>'
+ +'<div class="obs" id="albox"><div class="obar"><b>アラート</b><span class="osp"></span><span class="ocrumb" id="alc"></span></div><div class="al" id="al"></div></div>'
+ +'<div class="obs"><div class="obar"><b>サービスマップ</b><span class="osp"></span><span class="ocrumb">タップで詳細</span></div><div class="topo" id="topo"></div></div></div>'
  +'<div class="col right"><div class="box" style="padding:8px 12px"><h3 style="margin:0"><span>コンソール（調べもの・操作）</span><span>ssh oncall@ops</span></h3></div><div class="term"><div class="out" id="out" aria-live="polite"></div><form class="inp" id="frm"><span>$</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="コマンドを入力（例: logs web-01）"><button type="submit">実行</button></form></div><div class="box"><div class="chips" id="chips"></div></div></div></div>';
  S.speed=1;S.paused=!!S.train;S.mp=!!S.train;upd(true);startTimer();
  window.scrollTo(0,0);
 }
 
-function spark(arr,color,max){
- const w=200,h=42;const mx=max||Math.max(1,...arr)*1.15;
- const pts=arr.map((v,i)=>(i/(arr.length-1||1)*w).toFixed(1)+','+(h-clamp(v/mx,0,1)*(h-2)-1).toFixed(1)).join(' ');
- return '<svg viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none"><polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+// ---- 監視ツール（Grafana / Datadog 風） ----
+const OC={g:'#73bf69',y:'#fade2a',o:'#ff9830',r:'#f2495c',b:'#5794f2',p:'#b877d9',t:'#4ec9b0',k:'#8e93a0'};
+const SBG={g:'#56a64b',o:'#e0752d',r:'#e02f44',b:'#3274d9',k:'#464c54'};
+const SER=[OC.b,OC.g,OC.y,OC.p,OC.o,OC.t];
+function thc(v,w,c){return v>=c?OC.r:v>=w?OC.o:OC.g}
+function sbg(v,w,c){return v>=c?SBG.r:v>=w?SBG.o:SBG.g}
+function niceMax(v){const r=v/4,p=Math.pow(10,Math.floor(Math.log10(r)));const k=[1,2,2.5,5,10].find(k=>k*p>=r);return k*p*4}
+const fpc=v=>(v>0&&v<10&&v%1?v.toFixed(1):Math.round(v))+'%';
+const fms=v=>v>=1000?(v/1000).toFixed(1)+'s':Math.round(v)+'ms';
+const frp=v=>v>=1000?(v/1000).toFixed(1)+'k':String(Math.round(v));
+let gid=0;
+function tsc(s,series,o){
+ const W=300,H=128,L=38,R=8,T=8,B=18,pw=W-L-R,ph=H-T-B,N=40;
+ const vals=series.flatMap(x=>x.d||[]).filter(v=>v!=null&&isFinite(v));
+ const top=o.max||niceMax(Math.max(1e-6,...vals,...(o.th||[]).map(t=>t.v*1.08))*1.08);
+ const fy=v=>T+ph-clamp(v/top,0,1)*ph,fx=i=>L+i/(N-1)*pw,f=o.f||(v=>String(Math.round(v)));
+ let g='',defs='',ln='';
+ for(let i=0;i<=4;i++){const y=fy(top*i/4).toFixed(1);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" class="gl"/><text x="'+(L-5)+'" y="'+(+y+3.5)+'" text-anchor="end" class="ax">'+f(top*i/4)+'</text>'}
+ [0,13,26,39].forEach(i=>{g+='<text x="'+fx(i).toFixed(1)+'" y="'+(H-3)+'" text-anchor="'+(i===0?'start':i===39?'end':'middle')+'" class="ax">'+s.fmt(s.t-(N-1-i))+'</text>'});
+ const area=o.area!==false&&series.length<=2;
+ series.forEach(x=>{const d=x.d||[];if(!d.length)return;const off=N-d.length;const pts=d.map((v,i)=>[fx(off+i),fy(v)]);
+  const P=pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+  if(area){const id='og'+(++gid);defs+='<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+x.c+'" stop-opacity=".32"/><stop offset="1" stop-color="'+x.c+'" stop-opacity="0"/></linearGradient>';ln+='<polygon points="'+pts[0][0].toFixed(1)+','+(T+ph)+' '+P+' '+pts[pts.length-1][0].toFixed(1)+','+(T+ph)+'" fill="url(#'+id+')"/>'}
+  ln+='<polyline points="'+P+'" fill="none" stroke="'+x.c+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>'});
+ (o.th||[]).forEach(t=>{if(t.v>top)return;const y=fy(t.v).toFixed(1);ln+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+t.c+'" stroke-dasharray="4 3" stroke-width="1"/><text x="'+(W-R-2)+'" y="'+(y-3).toFixed(1)+'" text-anchor="end" class="ax" style="fill:'+t.c+'">'+t.l+'</text>'});
+ const leg='<div class="lg">'+series.map(x=>{const d=x.d||[];const lv=d.length?d[d.length-1]:null;return '<span><i style="background:'+x.c+'"></i>'+esc(x.n)+'<b>'+(lv==null?'—':f(lv))+'</b></span>'}).join('')+'</div>';
+ return '<div class="pn'+(o.wide?' wide':'')+'"><div class="pt">'+o.t+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.t)+'">'+(defs?'<defs>'+defs+'</defs>':'')+g+ln+'</svg>'+leg+'</div>';
 }
-function lvl(v,w,c){return v>=c?'c':v>=w?'w':''}
-function mbar(k,v,w,c){return '<div class="mb"><span>'+k+'</span><span class="t"><i class="'+lvl(v,w,c)+'" style="width:'+clamp(v,1,100).toFixed(0)+'%"></i></span><span>'+Math.round(v)+'%</span></div>'}
+function stp(t,v,c,d,max,sub){
+ let sp='';if(d&&d.length>1){const mx=max||Math.max(1e-6,...d)*1.25;const n=d.length;const P=d.map((x,i)=>(i/(n-1)*100).toFixed(1)+','+(40-clamp(x/mx,0,1)*36).toFixed(1)).join(' ');sp='<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,40 '+P+' 100,40" fill="rgba(255,255,255,.16)"/><polyline points="'+P+'" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg>'}
+ return '<div class="stat" style="--sc:'+c+'"><div class="pt">'+t+'</div><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+sp+'</div>';
+}
+function gz(v,w,c){if(v==null)return '<span class="gz na">—</span>';return '<span class="gz"><s><i style="width:'+clamp(v,1,100).toFixed(0)+'%;background:'+thc(v,w,c)+'"></i></s><em class="'+(v>=c?'c':v>=w?'w':'')+'">'+Math.round(v)+'%</em></span>'}
+function pv(v,w,c){return '<span class="'+(v>=c?'c':v>=w?'w':'')+'">'+Math.round(v)+'%</span>'}
+function hcol(v){return 'hsl('+Math.round(130-clamp((v-30)/62,0,1)*130)+' 58% 38%)'}
 
-let monTab='svc',alOpen=null;
+let monTab='svc',alOpen=null,hm='cpu';
+const MLAB={cpu:'CPU',mem:'メモリ',disk:'ディスク'},MTH={cpu:[70,85],mem:[80,90],disk:[80,85]};
+const TABS=[['svc','サービス概要'],['hosts','ホスト一覧'],['host','ホスト詳細']];
 const AHELP={HighCPU:'CPU使用率が85%を超えた状態が3分続いています。処理が追いつかず、遅れやエラーの前ぶれです。',HighErrorRate:'5xxエラー（サーバー側の失敗）が全体の2%を超えています。お客さんの画面にエラーが出ています。',HighLatency:'応答時間（p95）が1秒を超えています。100回に5回以上は1秒以上待たされています。',DiskFilling:'ディスク使用率が85%を超えました。100%になると書き込めず、アプリが壊れます。',HighMemory:'メモリ使用率が90%を超えました。尽きるとOSがアプリを強制終了します。',HostDown:'このサーバーがロードバランサーの振り分け先から外れています。',DBHighCPU:'データベースのCPU使用率が90%を超えています。全体が遅くなる原因になります。',OrdersDrop:'注文数がいつもの半分を下回っています。お客さんが買えていません。',SyntheticFail:'外から自動でサイトを開く監視（外形監視）が失敗しています。お客さんもサイトに入れていない可能性が高いです。',CertExpiring:'サイトの証明書（身分証）の期限が1日を切っています。切れるとブラウザが警告を出し、お客さんが入れなくなります。'};
 const HOSTS=s=>['lb-01',...s.webs.map(w=>w.name),'db-01','cache-01'];
-function pv(v,w,c){return '<span class="'+(v>=c?'c':v>=w?'w':'')+'">'+Math.round(v)+'%</span>'}
-function mch(t,v,arr,max,bad,color){return '<div class="ch"><small>'+t+'</small><b class="'+(bad?'bad':'')+'">'+v+'</b>'+spark(arr&&arr.length?arr:[0],color||(bad?'#e5484d':'#2563c9'),max)+'</div>'}
+function hostRows(s){
+ const m=s.m,r=[];
+ r.push({id:'lb-01',role:'ロードバランサー',st:m.certBad?'証明書切れ':'稼働中',bad:m.certBad,cpu:8+m.inc*.004,mem:31,disk:38,lb:'—',ct:[70,85]});
+ s.webs.forEach(w=>{const off=!!(w.prov||!w.up);r.push({id:w.name,role:'Webサーバー',st:w.prov?'準備中':!w.up?'再起動中':w.disk>=100?'異常':'稼働中',bad:!w.prov&&(!w.up||w.disk>=100),na:off,cpu:off?null:w.cpu,mem:off?null:w.mem,disk:w.disk,lb:w.prov?'—':w.inPool?'振り分け中':'除外',lbBad:!w.prov&&!w.inPool,ct:[70,85]})});
+ r.push({id:'db-01',role:'データベース',st:s.db.down?'再起動中':'稼働中',bad:s.db.down,na:s.db.down,cpu:s.db.down?null:s.db.cpu,mem:64,disk:57,lb:'—',ct:[70,90]});
+ r.push({id:'cache-01',role:'キャッシュ',st:'稼働中',cpu:6+m.inc*.003,mem:48,disk:22,lb:'—',ct:[70,85]});
+ return r;
+}
 function monBody(s,nm){
- const m=s.m,H=s.hist,red='#e5484d',blue='#2563c9';
- if(monTab==='svc')return '<div class="charts">'+[['リクエスト／秒',Math.round(m.inc).toLocaleString(),H.rps,blue,0,false],['5xxエラー率',(m.err*100).toFixed(1)+'%',H.err,red,Math.max(5,...H.err)*1.15,m.err>.02],['p95レイテンシ',(m.p95>=1000?(m.p95/1000).toFixed(1)+'s':Math.round(m.p95)+'ms'),H.p95,red,Math.max(1200,...H.p95)*1.1,m.p95>1000],['注文／分',Math.round(m.ord),H.ord,blue,0,m.ord<m.exp*.5]].map(x=>'<div class="ch"><small>'+x[0]+'</small><b class="'+(x[5]?'bad':'')+'">'+x[1]+'</b>'+spark(x[2],x[3],x[4]||0)+'</div>').join('')+'</div><p class="sub" style="font-size:12.5px">直近40分。サーバーごとの状態は「ホスト一覧」「ホスト詳細」で見られます。</p>';
+ const m=s.m,H=s.hist;
+ if(monTab==='svc'){
+  const er=m.err*100,p=m.p95;
+  return '<div class="dash"><div class="stats">'
+   +stp('リクエスト／秒',Math.round(m.inc).toLocaleString(),SBG.b,H.rps)
+   +stp('5xx エラー率',er.toFixed(1)+'%',er>=2?SBG.r:er>=1?SBG.o:SBG.g,H.err)
+   +stp('p95 レイテンシ',fms(p),p>=1000?SBG.r:p>=600?SBG.o:SBG.g,H.p95)
+   +stp('注文／分',Math.round(m.ord),m.ord<m.exp*.5?SBG.r:m.ord<m.exp*.8?SBG.o:SBG.g,H.ord,0,'いつもは '+Math.round(m.exp))
+   +'</div><div class="pns">'
+   +tsc(s,[{n:'リクエスト／秒',c:OC.b,d:H.rps}],{t:'リクエスト／秒',f:frp})
+   +tsc(s,[{n:'5xx エラー率',c:OC.r,d:H.err}],{t:'5xx エラー率',f:fpc,th:[{v:2,c:OC.r,l:'警告 2%'}]})
+   +tsc(s,[{n:'p95',c:OC.y,d:H.p95}],{t:'p95 レイテンシ',f:fms,th:[{v:1000,c:OC.r,l:'警告 1s'}]})
+   +tsc(s,[{n:'注文／分',c:OC.g,d:H.ord}],{t:'注文／分',th:[{v:m.exp*.5,c:OC.o,l:'いつもの半分'}]})
+   +'</div><p class="onote">サーバーごとの状態は「ホスト一覧」「ホスト詳細」で見られます。</p></div>';
+ }
  if(monTab==='hosts'){
-  const row=(id,role,st,cpu,mem,disk,lb)=>'<tr><td><button type="button" data-host="'+id+'">'+id+'</button></td><td><span>'+role+'</span></td><td><span>'+st+'</span></td><td><span>'+cpu+'</span></td><td><span>'+mem+'</span></td><td><span>'+disk+'</span></td><td><span>'+lb+'</span></td></tr>';
-  let r=row('lb-01','LB',m.certBad?'<b class="c">証明書切れ</b>':'稼働中',pv(8+m.inc*.004,70,85),pv(31,80,90),pv(38,80,85),'—');
-  s.webs.forEach(w=>{const st=w.prov?'準備中':!w.up?'<span class="c">再起動中</span>':w.disk>=100?'<span class="c">異常</span>':'稼働中';r+=row(w.name,'Web',st,w.prov||!w.up?'—':pv(w.cpu,70,85),w.prov||!w.up?'—':pv(w.mem,80,90),pv(w.disk,80,85),w.prov?'—':w.inPool?'振り分け中':'<span class="c">除外</span>')});
-  r+=row('db-01','DB',s.db.down?'<span class="c">再起動中</span>':'稼働中',s.db.down?'—':pv(s.db.cpu,70,90),pv(64,80,90),pv(57,80,85),'—');
-  r+=row('cache-01','キャッシュ','稼働中',pv(6+m.inc*.003,70,85),pv(48,80,90),pv(22,80,85),'—');
-  return '<div class="scroll"><table class="ht"><thead><tr><th>ホスト</th><th>役割</th><th>状態</th><th>CPU</th><th>メモリ</th><th>ディスク</th><th>LB</th></tr></thead><tbody>'+r+'</tbody></table></div><p class="sub" style="font-size:12.5px">ホスト名をタップすると詳細（グラフとプロセス）が開きます。</p>';
+  const rows=hostRows(s),th=MTH[hm];
+  let b='<div class="pn"><div class="pt">ホストマップ<span class="hmsel">色：'+['cpu','mem','disk'].map(k=>'<button type="button" class="'+(hm===k?'on':'')+'" data-hm="'+k+'">'+MLAB[k]+'</button>').join('')+'</span></div><div class="hmap">'
+   +rows.map(r=>{const v=r[hm];return '<button type="button" class="tile'+(nm===r.id?' next':'')+'" data-host="'+r.id+'" style="background:'+(v==null?'#3a3d44':hcol(v))+'"><b>'+r.id+'</b><span>'+(v==null?r.st:Math.round(v)+'%')+'</span></button>'}).join('')
+   +'</div><div class="hleg"><span>'+MLAB[hm]+' 低い</span><i></i><span>高い</span></div></div>';
+  b+=tsc(s,s.webs.map((w,i)=>({n:w.name,c:SER[i%SER.length],d:(s.hh[w.name]||{})[hm]||[]})),{t:'Webサーバーの'+MLAB[hm]+'使用率',max:100,f:v=>Math.round(v)+'%',th:[{v:th[1],c:OC.r,l:'警告 '+th[1]+'%'}],area:false});
+  b+='<div class="pn"><div class="pt">インフラ一覧<span class="pts">ホスト名をタップすると詳細が開きます</span></div><div class="scroll"><table class="otb"><thead><tr><th>ホスト</th><th>状態</th><th>CPU</th><th>メモリ</th><th>ディスク</th><th>LB</th></tr></thead><tbody>'
+   +rows.map(r=>'<tr><td><button type="button" data-host="'+r.id+'">'+r.id+'<small>'+r.role+'</small></button></td><td><span class="pill '+(r.bad?'bad':r.na?'mute':'ok')+'">'+r.st+'</span></td><td>'+gz(r.cpu,r.ct[0],r.ct[1])+'</td><td>'+gz(r.mem,80,90)+'</td><td>'+gz(r.disk,80,85)+'</td><td><span class="'+(r.lbBad?'c':'')+'">'+r.lb+'</span></td></tr>').join('')
+   +'</tbody></table></div></div>';
+  return '<div class="dash">'+b+'</div>';
  }
  const h=sel||'web-01';const x=s.hh[h]||{};
- let b='<div class="hpick">'+HOSTS(s).map(id=>'<button type="button" class="hp'+(id===h?' on':'')+(nm===id&&id!==h?' next':'')+'" data-host="'+id+'">'+id+'</button>').join('')+'</div>';
+ let b='<div class="hpick"><span class="var">host</span>'+HOSTS(s).map(id=>'<button type="button" class="hp'+(id===h?' on':'')+(nm===id&&id!==h?' next':'')+'" data-host="'+id+'">'+id+'</button>').join('')+'</div>';
+ const head=(st,bad,tags)=>'<div class="hhead"><b class="mono">'+h+'</b><span class="pill '+(bad?'bad':'ok')+'">'+st+'</span>'+tags.map(t=>'<span class="tagc'+(t[1]?' bad':'')+'">'+t[0]+'</span>').join('')+'</div>';
+ const tbl=(hd,rows)=>'<div class="scroll"><table class="otb"><thead><tr>'+hd.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  const w=s.webs.find(v=>v.name===h);
  if(w){
-  if(w.prov)return b+'<p class="hst">準備中です（あと'+w.prov+'分）。まだデータがありません。</p>';
-  b+='<p class="hst">'+(!w.up?'再起動中（データ取得なし）':'稼働中')+' ・ アプリ shop-api '+s.app.ver+' ・ ロードバランサー：'+(w.inPool?'振り分け中':'除外')+'</p>';
-  b+='<div class="charts" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+mch('CPU',w.up?Math.round(w.cpu)+'%':'—',x.cpu,100,w.up&&w.cpu>85)+mch('メモリ',w.up?Math.round(w.mem)+'%':'—',x.mem,100,w.up&&w.mem>90)+mch('ディスク',Math.round(w.disk)+'%',x.disk,100,w.disk>85)+'</div>';
-  if(w.up)b+='<h4>プロセス（CPUの多い順）</h4><div class="scroll"><table class="ht"><thead><tr><th>PID</th><th>プロセス</th><th>CPU</th><th>メモリ</th></tr></thead><tbody><tr><td><span>2311</span></td><td><span>shop-api '+s.app.ver+'</span></td><td><span>'+pv(w.cpu*.9,70,85)+'</span></td><td><span>'+pv(w.mem*.92,80,90)+'</span></td></tr><tr><td><span>704</span></td><td><span>metrics-agent</span></td><td><span>0.7%</span></td><td><span>0.4%</span></td></tr><tr><td><span>611</span></td><td><span>log-shipper</span></td><td><span>0.3%</span></td><td><span>0.2%</span></td></tr></tbody></table></div>';
+  if(w.prov)return '<div class="dash">'+b+head('準備中',false,[['role:web']])+'<p class="onote">準備中です（あと'+w.prov+'分）。まだデータがありません。</p></div>';
+  b+=head(!w.up?'再起動中':'稼働中',!w.up,[['role:web'],['app:shop-api '+s.app.ver],['ロードバランサー：'+(w.inPool?'振り分け中':'除外'),!w.inPool]]);
+  if(!w.up)b+='<p class="onote">再起動中のため、CPUとメモリのデータは取れていません。</p>';
+  b+='<div class="stats">'+stp('CPU',w.up?Math.round(w.cpu)+'%':'—',w.up?sbg(w.cpu,70,85):SBG.k,x.cpu,100)+stp('メモリ',w.up?Math.round(w.mem)+'%':'—',w.up?sbg(w.mem,80,90):SBG.k,x.mem,100)+stp('ディスク',Math.round(w.disk)+'%',sbg(w.disk,80,85),x.disk,100,'80GB中 '+(w.disk*.8).toFixed(1)+'GB')+'</div>';
+  b+='<div class="pns">'+tsc(s,[{n:'CPU',c:OC.b,d:x.cpu},{n:'メモリ',c:OC.p,d:x.mem}],{t:'CPU・メモリ使用率',max:100,f:v=>Math.round(v)+'%',th:[{v:90,c:OC.r,l:'90%'}]})+tsc(s,[{n:'ディスク',c:OC.y,d:x.disk}],{t:'ディスク使用率',max:100,f:v=>Math.round(v)+'%',th:[{v:85,c:OC.r,l:'警告 85%'}]})+'</div>';
+  if(w.up)b+='<div class="pn"><div class="pt">プロセス（CPUの多い順）</div>'+tbl(['PID','プロセス','CPU','メモリ'],[['2311','shop-api '+s.app.ver,pv(w.cpu*.9,70,85),pv(w.mem*.92,80,90)],['704','metrics-agent','0.7%','0.4%'],['611','log-shipper','0.3%','0.2%']])+'</div>';
   const lg=Math.max(.2,w.disk/100*80-30);const it=[['/var/log/shop-api/app.log',lg*.86],['/var/log/shop-api/app.log.1',lg*.14],['/opt/shop-api',9.8],['/var/log/journal',1.1],['その他（OSなど）',18.9]];
-  b+='<h4>ディスクの内訳（80GB中 '+(w.disk*.8).toFixed(1)+'GB 使用）</h4><div class="du">'+it.map(([k,v])=>'<span>'+k+'<i style="width:'+Math.max(1,v/80*100).toFixed(0)+'%"></i></span><span style="text-align:right">'+v.toFixed(1)+'G</span>').join('')+'</div>';
-  return b;
+  b+='<div class="pn"><div class="pt">ディスクの内訳<span class="pts">80GB中 '+(w.disk*.8).toFixed(1)+'GB 使用</span></div><div class="dub">'+it.map(([k,v])=>'<span>'+k+'</span><s><i style="width:'+Math.max(1,v/80*100).toFixed(0)+'%"></i></s><span style="text-align:right">'+v.toFixed(1)+'G</span>').join('')+'</div></div>';
+  return '<div class="dash">'+b+'</div>';
  }
- if(h==='db-01'){const d=s.db;b+='<p class="hst">'+(d.down?'再起動中（全接続が切断）':'稼働中')+' ・ PostgreSQL ・ 接続数の上限 200</p><div class="charts">'+mch('CPU',d.down?'—':Math.round(d.cpu)+'%',x.cpu,100,d.cpu>90)+mch('接続数',d.down?'—':d.conns+' / 200',x.conns,200,d.conns>=190)+'</div>';
-  if(!d.down)b+='<h4>プロセス（CPUの多い順）</h4><div class="scroll"><table class="ht"><thead><tr><th>PID</th><th>プロセス</th><th>CPU</th></tr></thead><tbody><tr><td><span>1402</span></td><td><span>postgres: SELECT（web-01から）</span></td><td><span>'+pv(d.cpu*.62,60,80)+'</span></td></tr><tr><td><span>1407</span></td><td><span>postgres: SELECT（web-02から）</span></td><td><span>'+pv(d.cpu*.3,60,80)+'</span></td></tr><tr><td><span>900</span></td><td><span>postgres: checkpointer</span></td><td><span>1.2%</span></td></tr></tbody></table></div><p class="sub" style="font-size:12.5px">どんな問い合わせが重いかは、コンソールの db slow や logs db-01 で調べます。</p>';
-  return b}
- if(h==='lb-01')return b+'<p class="hst">'+(m.certBad?'証明書の期限切れ':'稼働中')+' ・ nginx</p><div class="charts">'+mch('CPU',Math.round(8+m.inc*.004)+'%',x.cpu,100,false)+mch('リクエスト／秒',Math.round(m.inc).toLocaleString(),x.rps,0,false)+'</div><p class="sub" style="font-size:12.5px">どこからのアクセスかは、コンソールの logs lb-01 で調べます。</p>';
- return b+'<p class="hst">稼働中 ・ ヒット率 96%</p><div class="charts">'+mch('CPU',Math.round(6+m.inc*.003)+'%',x.cpu,100,false)+'</div>';
+ if(h==='db-01'){const d=s.db;
+  b+=head(d.down?'再起動中':'稼働中',d.down,[['role:db'],['PostgreSQL'],['接続数の上限 200']]);
+  if(d.down)b+='<p class="onote">再起動中のため、すべての接続が切れています。</p>';
+  b+='<div class="stats">'+stp('CPU',d.down?'—':Math.round(d.cpu)+'%',d.down?SBG.k:sbg(d.cpu,70,90),x.cpu,100)+stp('接続数',d.down?'—':d.conns+' / 200',d.down?SBG.k:sbg(d.conns,150,190),x.conns,200)+'</div>';
+  b+='<div class="pns">'+tsc(s,[{n:'CPU',c:OC.b,d:x.cpu}],{t:'CPU使用率',max:100,f:v=>Math.round(v)+'%',th:[{v:90,c:OC.r,l:'警告 90%'}]})+tsc(s,[{n:'接続数',c:OC.t,d:x.conns}],{t:'接続数',max:220,th:[{v:200,c:OC.r,l:'上限 200'}]})+'</div>';
+  if(!d.down)b+='<div class="pn"><div class="pt">プロセス（CPUの多い順）</div>'+tbl(['PID','プロセス','CPU'],[['1402','postgres: SELECT（web-01から）',pv(d.cpu*.62,60,80)],['1407','postgres: SELECT（web-02から）',pv(d.cpu*.3,60,80)],['900','postgres: checkpointer','1.2%']])+'</div><p class="onote">どんな問い合わせが重いかは、コンソールの db slow や logs db-01 で調べます。</p>';
+  return '<div class="dash">'+b+'</div>'}
+ if(h==='lb-01'){
+  b+=head(m.certBad?'証明書の期限切れ':'稼働中',m.certBad,[['role:lb'],['nginx']]);
+  b+='<div class="stats">'+stp('CPU',Math.round(8+m.inc*.004)+'%',SBG.g,x.cpu,100)+stp('リクエスト／秒',Math.round(m.inc).toLocaleString(),SBG.b,x.rps)+'</div>';
+  b+='<div class="pns">'+tsc(s,[{n:'リクエスト／秒',c:OC.b,d:x.rps}],{t:'リクエスト／秒',f:frp})+tsc(s,[{n:'CPU',c:OC.g,d:x.cpu}],{t:'CPU使用率',max:100,f:v=>Math.round(v)+'%'})+'</div><p class="onote">どこからのアクセスかは、コンソールの logs lb-01 で調べます。</p>';
+  return '<div class="dash">'+b+'</div>'}
+ b+=head('稼働中',false,[['role:cache']]);
+ b+='<div class="stats">'+stp('CPU',Math.round(6+m.inc*.003)+'%',SBG.g,x.cpu,100)+stp('ヒット率','96%',SBG.g)+'</div><div class="pns">'+tsc(s,[{n:'CPU',c:OC.g,d:x.cpu}],{t:'CPU使用率',max:100,f:v=>Math.round(v)+'%'})+'</div>';
+ return '<div class="dash">'+b+'</div>';
 }
 function upd(force){
  const s=S;if(!s)return;const m=s.m;
@@ -833,14 +998,15 @@ function upd(force){
  if(s.train&&!s.done)guideCheck(s);
  const gs=s.train&&GUIDE[s.sc.id][s.step];const nm=gs&&gs.mon||'';
  g('slo').textContent='SLO 99.9%';
- g('tabs').innerHTML=[['svc','サービス'],['hosts','ホスト一覧'],['host','ホスト詳細']].map(([k,l])=>'<button type="button" class="tab'+(monTab===k?' on':'')+((nm==='hosts'&&k==='hosts')||(nm&&nm!=='hosts'&&!nm.startsWith('alert:')&&k==='host'&&!(monTab==='host'&&sel===nm))?' next':'')+'" data-tab="'+k+'">'+l+'</button>').join('');
+ g('odash').textContent=(TABS.find(t=>t[0]===monTab)||TABS[0])[1]+(monTab==='host'?'（'+(sel||'web-01')+'）':'');const lv=g('olive');lv.className='olive'+(s.paused?' off':'');lv.lastChild.textContent=s.paused?'停止中':'ライブ';
+ g('tabs').innerHTML=TABS.map(([k,l])=>'<button type="button" class="tab'+(monTab===k?' on':'')+((nm==='hosts'&&k==='hosts')||(nm&&nm!=='hosts'&&!nm.startsWith('alert:')&&k==='host'&&!(monTab==='host'&&sel===nm))?' next':'')+'" data-tab="'+k+'">'+l+'</button>').join('');
  g('monBody').innerHTML=monBody(s,nm);
  const node=(id,nm2,st,bars,dot)=>'<button type="button" class="node'+(sel===id&&monTab==='host'?' sel':'')+(nm===id?' next':'')+'" data-host="'+id+'"><span class="nm"><span class="dot '+dot+'"></span>'+nm2+'</span>'+bars+'<span class="st">'+st+'</span></button>';
  const webs=s.webs.map(w=>{const dot=w.prov?'x':!w.up||(!w.inPool)?'c':(w.cpu>85||w.disk>85||w.mem>90)?'w':'';return node(w.name,w.name,w.prov?'準備中 '+w.prov+'分':!w.up?'再起動中':!w.inPool?'LBから除外':'稼働中','',dot)}).join('');
  g('topo').innerHTML='<div class="tier">'+node('lb-01','lb-01',s.m.certBad?'証明書切れ':'稼働中','',s.m.certBad?'c':'')+'</div><span class="arrow">→</span><div class="tier">'+webs+'</div><span class="arrow">→</span><div class="tier">'+node('db-01','db-01',s.db.down?'再起動中':'稼働中','',s.db.down||s.db.cpu>90?'c':s.db.cpu>70?'w':'')+node('cache-01','cache-01','稼働中','','')+'</div>';
  const act=Object.values(s.al).filter(a=>a.on).sort((a,b)=>(a.sv===b.sv?0:a.sv==='crit'?-1:1));
- g('alc').textContent=act.length?act.length+'件 ・ タップで説明':'';
- g('al').innerHTML=act.length?act.map(a=>'<button type="button" class="a'+(nm==='alert:'+a.name&&alOpen!==a.name?' next':'')+'" data-alert="'+a.name+'"><span class="sv '+a.sv+'">'+(a.sv==='crit'?'CRIT':'WARN')+'</span><span><b class="mono" style="font-size:13px">'+a.name+'</b> '+esc(a.tg)+'<br><small style="color:var(--mut)">'+a.desc+'</small></span><span class="ti">'+s.fmt(a.since)+'〜</span>'+(alOpen===a.name?'<span class="ahelp">'+esc(AHELP[a.name]||'')+'</span>':'')+'</button>').join(''):'<p class="empty">鳴っているアラートはありません</p>';
+ g('alc').textContent=act.length?'発報中 '+act.length+'件 ・ タップで説明':'';
+ g('al').innerHTML=act.length?act.map(a=>'<button type="button" class="a '+a.sv+(nm==='alert:'+a.name&&alOpen!==a.name?' next':'')+'" data-alert="'+a.name+'"><span class="abody"><span class="atop"><span class="ast '+a.sv+'">'+(a.sv==='crit'?'Critical':'Warning')+'</span><b class="mono">'+a.name+'</b></span><span class="lbls"><span>severity='+(a.sv==='crit'?'critical':'warning')+'</span><span>target='+esc(a.tg)+'</span></span><small>'+a.desc+'</small></span><span class="ti">'+s.fmt(a.since)+' から<br>'+Math.max(0,s.t-a.since)+'分</span>'+(alOpen===a.name?'<span class="ahelp">'+esc(AHELP[a.name]||'')+'</span>':'')+'</button>').join(''):'<p class="empty"><span class="pill ok">正常</span> 鳴っているアラートはありません</p>';
  renderOut();renderChips(force);renderMentor(force);
 }
 let outN=-1;
@@ -922,6 +1088,7 @@ document.addEventListener('click',e=>{
  if(d.resume){S.paused=false;S.mp=false;startTimer();upd(true);return}
  if(d.tutend){finish(S,true);return}
  if(d.run){exec(d.run);const o=document.getElementById('out');if(o&&o.scrollIntoView){const r=o.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)o.scrollIntoView({block:'center'})}return}
+ if(d.hm){hm=d.hm;upd(true);return}
  if(d.host){sel=d.host;monTab='host';upd(true);return}
  if(d.tab){monTab=d.tab;upd(true);return}
  if(d.alert){alOpen=alOpen===d.alert?null:d.alert;upd(true);return}
