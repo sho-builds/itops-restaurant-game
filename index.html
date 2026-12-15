@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>レストランIT運用ゲーム</title>
+<meta name="claude:search" content="Webサービスの立ち上げと障害対応を、出前もできるレストランにたとえて体験するブラウザゲーム。開店準備で厨房（サーバー）や食材庫（データベース）を用意し、そのあと起きる6つの障害を、計器盤や業務日誌（ログ）を調べて原因と対処を選んで直す。IT運用、インフラ、トラブルシューティングの入門用シミュレーション。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1d1a17,#f3eee8);--mut:light-dark(#655b52,#b9ada2);--panel:light-dark(#f5f0ea,#221b17);--line:light-dark(#e2d8cd,#3b312a);--red:#d63f2a;--redk:light-dark(#b8321f,#ff7a63);--mus:#ffc23d;--blue:light-dark(#22719a,#69b8de);--card:light-dark(#ffffff,#1c1613)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif;font-weight:800;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--mus);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:10px max(16px,4vw);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:clamp(20px,3vw,26px);flex:1 1 auto}
+.top button{background:#fff;color:var(--red);border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:20px max(16px,4vw) 48px}
+.hero{background:var(--red);color:#fff;padding:0 max(16px,4vw) 28px}
+.hero .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:center}
+.hero h2{font-size:clamp(30px,4.6vw,50px);line-height:1.05}
+.hero p{font-size:17px;max-width:34em;margin:14px 0 20px}
+.big{background:var(--mus);color:#2a1d00;border:0;border-radius:14px;min-height:52px;padding:0 26px;font-weight:800;font-size:18px;font-family:"M PLUS Rounded 1c",sans-serif}
+.sc{width:100%;height:auto;display:block;border-radius:16px;background:#cfe9f4}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.st{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.st:not(:disabled):hover{border-color:var(--red)}
+.st:disabled{opacity:.5;cursor:not-allowed}
+.st b{font-family:"M PLUS Rounded 1c",sans-serif;font-size:19px;font-weight:800}
+.st small{color:var(--mut);font-size:14px}
+.st .n{color:var(--redk);font-weight:700;font-size:14px}
+.stars{color:#e3a400;letter-spacing:2px;font-size:18px}
+.stars i{color:var(--line);font-style:normal}
+.sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px}
+.sec h3{font-size:24px}
+.sec span{color:var(--mut)}
+.ghost{background:transparent;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700}
+.game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.game .left{position:sticky;top:12px}
+.hud{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.pill{background:var(--panel);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.pill.r{background:var(--red);color:#fff}
+.panel{display:flex;flex-direction:column;gap:14px}
+.alarm{background:var(--mus);color:#2a1d00;border-radius:16px;padding:14px 16px}
+.alarm b{display:block;font-family:"M PLUS Rounded 1c",sans-serif;font-size:20px;line-height:1.3}
+.voice{background:var(--panel);border-radius:16px;padding:14px 16px;position:relative}
+.voice small{color:var(--mut);display:block;font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px}
+.box h3{font-size:19px;margin-bottom:10px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.src{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font-weight:700;font-size:15px;padding:6px 10px;text-align:left;line-height:1.3}
+.src.seen{border-color:var(--blue)}
+.src.clue{border-color:var(--red)}
+.src span{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.res{border-left:5px solid var(--blue);background:var(--panel);border-radius:0 12px 12px 0;padding:12px 14px}
+.res.bad{border-left-color:var(--red)}
+.res h4{margin:0 0 8px;font-size:16px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.row.bad .bar i{background:var(--red)}
+.row.bad .v{color:var(--redk);font-weight:700}
+.log{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.log div{padding:2px 0}
+.log .bad{color:var(--redk);font-weight:700}
+.note{font-size:14px;color:var(--mut);margin:8px 0 0}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{text-align:left;min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;line-height:1.45}
+.opt:not(:disabled):hover{border-color:var(--red)}
+.opt.no{opacity:.55;text-decoration:line-through}
+.opt.yes{border-color:var(--blue);background:var(--panel)}
+.fb{border-radius:12px;padding:10px 14px;font-size:15px}
+.fb.no{background:light-dark(#fde7e3,#3a1712)}
+.fb.yes{background:light-dark(#e2f1f8,#0f2a36)}
+.go{background:var(--red);color:#fff;border:0;border-radius:14px;min-height:52px;padding:0 22px;font-weight:800;font-size:17px;font-family:"M PLUS Rounded 1c",sans-serif}
+.go:disabled{opacity:.4}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.win{background:var(--red);color:#fff;border-radius:18px;padding:18px}
+.win h3{font-size:26px}
+.win .stars{font-size:28px;color:var(--mus)}
+.win .stars i{color:rgba(255,255,255,.35)}
+.ex h4{margin:12px 0 4px;font-size:16px;color:var(--redk)}
+.ex p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--panel);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px}
+.term{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px}
+.term b{font-size:18px;font-family:"M PLUS Rounded 1c",sans-serif}
+.term em{display:block;font-style:normal;color:var(--redk);font-weight:700;font-size:15px}
+.term p{margin:6px 0 0;font-size:15px}
+.term.lock{opacity:.55}
+.q{font-size:18px;font-weight:700;margin:0 0 4px}
+.cond{color:var(--mut);font-size:15px;margin:0 0 10px}
+.steps{display:flex;gap:6px;margin-bottom:10px}
+.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.done-all{background:var(--mus);color:#2a1d00;border-radius:16px;padding:16px;margin-top:18px;font-weight:700}
+/* scene */
+.part{transition:opacity .3s}
+.part.dim{opacity:.18}
+.hl{fill:none;stroke:var(--red);stroke-width:6;opacity:0;rx:14}
+.hot .hl{opacity:1;animation:pl 1.2s ease-in-out infinite}
+.tag rect{fill:#fff;stroke:#1d1a17;stroke-width:1.5}
+.tag text{font:700 17px "Noto Sans JP",sans-serif;fill:#1d1a17}
+.tag text.s{font-weight:400;font-size:14px;fill:#5a4f46}
+.hot .tag rect{fill:#ffe9a8}
+.ring{transform-origin:635px 92px;animation:rg .35s ease-in-out infinite alternate}
+@keyframes pl{50%{opacity:.25}}
+@keyframes rg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.hot .hl,.ring{animation:none}}
+@media (max-width:900px){.game{grid-template-columns:minmax(0,1fr)}.game .left{position:static}.hero .in{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.row{grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>レストランIT運用ゲーム</h1><button id="homeBtn" type="button">ステージ一覧</button></header>
+<main id="app"><div class="wrap"><p>読み込み中…</p></div></main>
+<script>
+{
+const PARTS=['road','dns','door','lb','kitchen','monitor','pantry','shelf'];
+
+const SRC={
+ kitchen:['厨房の計器','サーバー'],
+ pantry:['食材庫の計器','データベース'],
+ road:['道路と入口の計器','ネットワーク'],
+ log:['業務日誌','ログ'],
+ change:['変更記録','最近やった変更']
+};
+const SRCPART={kitchen:['kitchen'],pantry:['pantry'],road:['road','door'],log:['shelf'],change:[]};
+
+const BUILD={id:'build',kind:'build',name:'開店準備',sub:'出前の注文サイトを立ち上げる',qs:[
+ {parts:['kitchen'],q:'料理を作る「厨房」をどこに用意する？',c:'条件：最初はお金をかけずに小さく始めたい。人気が出たらすぐ広げたい。',o:[
+  ['自分で厨房を建てる（オンプレミス）',0,'自前の厨房は自由がききますが、建てるのに時間とお金がかかり、急に広げるのも大変です。今回の条件には合いません。'],
+  ['使う分だけ借りられるレンタルキッチン（クラウド）',1,'正解です。必要な分だけ借りて、忙しくなったら台数を増やせます。厨房＝サーバー、レンタルキッチン＝クラウドです。'],
+  ['自宅の台所で作る（個人のパソコン）',0,'家の台所は夜に電気を消したら止まり、鍵も甘いままです。お店を任せるには向きません。']]},
+ {parts:['pantry','shelf'],q:'注文や会員の情報（食材）をどこにしまう？',c:'条件：何万件たまっても、すぐ取り出せて、なくならないこと。',o:[
+  ['コックの作業台に置いておく（サーバーのメモリ）',0,'作業台は速いですが、片付けたり厨房を閉めたりすると消えてしまいます。'],
+  ['店長が紙のメモで持ち歩く',0,'探すのも大変で、店長が休むと誰も使えません。'],
+  ['鍵付きで整理された食材庫（データベース）と、記録を置く棚（ストレージ）',1,'正解です。食材庫＝データベースは情報を整理してしまい、すぐ取り出せます。帳簿や日誌は棚＝ストレージに置きます。']]},
+ {parts:['road','dns','door'],q:'お客さんに店を見つけて、安心して入ってもらうには？',c:'条件：店の名前で探せて、注文の中身を盗み見されないこと。',o:[
+  ['番地の数字（IPアドレス）だけをチラシに書く',0,'数字は覚えにくく、引っ越すと届かなくなります。店の名前（ドメイン）で探せるようにしましょう。'],
+  ['店の名前を地図の住所録（DNS）に載せ、鍵付きの入口（HTTPS）にする',1,'正解です。住所録＝DNSが店の名前を番地に変えてくれます。鍵付きの入口＝HTTPSで、通り道（ネットワーク）での盗み見を防ぎます。'],
+  ['入口は開けっぱなしにして、入りやすくする',0,'鍵のない入口では、住所やカード番号が途中で盗み見されるおそれがあります。']]},
+ {parts:['monitor'],q:'夜中や忙しい時間の異変に、どう気づく？',c:'条件：お客さんが困る前に気づきたい。',o:[
+  ['お客さんから苦情が来たら対応する',0,'苦情が来た時点で、多くのお客さんはもう帰ってしまっています。'],
+  ['毎朝、店長が全部の部屋を見回る',0,'朝の見回りでは、夜中や昼の混雑中の異変に気づけません。'],
+  ['計器盤と警報ベル（監視とアラート）をつけ、業務日誌（ログ）を残す',1,'正解です。計器盤で状態を見張り、おかしな値になったら警報ベルが鳴ります。業務日誌は、あとで原因を探す手がかりになります。']]}
+]};
+
+const INC=[
+{id:'i1',name:'テレビで紹介されて大混雑',sub:'アクセス集中',time:'12:01',
+ alarm:'注文画面の表示に8秒（いつもは1秒）',
+ voice:['「画面がなかなか出ない！結局あきらめた」','SNSへの書き込み'],
+ hot:['kitchen'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','98%',98,1],['作業台の広さ（メモリ）','62%',62,0],['棚の空き（ディスク）','40%使用',40,0]],n:'コック全員が手いっぱいです。'},
+  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','35%',35,0]],n:'食材庫はいつも通りです。'},
+  road:{m:[['来店数（アクセス数）','毎分3,000（いつもの5倍）',95,1],['道路の混み具合（回線）','45%',45,0],['エラーになった注文','2%',4,0]],n:'お客さんの数が急に増えています。道路はまだ空いています。'},
+  log:{l:[['11:58','お昼の情報番組で店が紹介される',0],['12:01','来店数が急に増える',1],['12:03','注文の順番待ちが上限に近い',1],['12:04','画面の表示に8.2秒',1]]},
+  change:{l:[['3日前','メニュー写真を差し替え（問題なし）',0],['','このあとの変更はありません',0]]}
+ },
+ cause:[
+  ['お客さんが急に増え、厨房の手が足りない（アクセス集中）',1,'正解です。来店数が5倍になり、コックの手（CPU）が98%で追いつきません。'],
+  ['食材庫が散らかって取り出しが遅い（データベースの遅れ）',0,'食材庫の計器はいつも通りです。'],
+  ['道路が工事中で通れない（回線の障害）',0,'道路は45%しか混んでおらず、お客さんは店まで来られています。'],
+  ['新メニューのレシピが間違っている（新しいプログラムの不具合）',0,'ここ3日、変更はありません。']],
+ fix:[
+  ['厨房を一度閉めて掃除する（再起動）',0,'閉めている間は誰も注文できず、開け直してもお客さんの数は変わりません。'],
+  ['同じ厨房をもう1つ借り、案内係に振り分けてもらう（スケールアウトとロードバランサー）',1,'正解です。レンタルキッチンなら数分で厨房を増やせます。'],
+  ['食材庫を広くする',0,'困っているのは厨房の手で、食材庫ではありません。'],
+  ['混雑が落ち着くまで待つ',0,'待っている間に、せっかくのお客さんが帰ってしまいます。']],
+ ex:['テレビの紹介でお客さんが5倍に増え、コックの手が足りなくなりました。同じ厨房をもう1つ借り、入口の案内係が空いている厨房へお客さんを振り分けて解決しました。',
+  '急なアクセス集中でCPUが足りなくなりました。サーバーを増やし（スケールアウト）、ロードバランサーで振り分けて復旧しました。クラウドなら、混雑に合わせて自動で増減させる設定（オートスケール）もできます。',
+  'CPUの使用率とアクセス数を一緒に見張り、80%を超えたら警報を鳴らすようにすると、お客さんが待たされる前に手を打てます。'],
+ terms:['cpu','scale','lb']},
+{id:'i2',name:'注文ボタンがエラーになる',sub:'ディスクがいっぱい',time:'19:40',
+ alarm:'注文の確定で35%がエラー',
+ voice:['「注文ボタンを押すとエラー。何度押しても同じ」','お問い合わせフォーム'],
+ hot:['shelf'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','22%',22,0],['作業台の広さ（メモリ）','50%',50,0],['棚の空き（ディスク）','100%使用',100,1]],n:'棚が完全に埋まっています。'},
+  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','30%',30,0]],n:'食材庫はいつも通りです。'},
+  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['道路の混み具合（回線）','30%',30,0],['エラーになった注文','35%',35,1]],n:'来店数は普通なのに、注文の確定が失敗しています。'},
+  log:{l:[['19:38','書き込みに失敗：棚に空きがありません（No space left on device）',1],['19:38','注文の受付票を保存できません',1],['','業務日誌の大きさ：半年分で120GB',1]]},
+  change:{l:[['','最近の変更はありません',0],['半年前','開店時に業務日誌を残す設定をした',0]]}
+ },
+ cause:[
+  ['注文が急に増えた（アクセス集中）',0,'来店数はいつも通りです。'],
+  ['業務日誌（ログ）がたまり続け、棚（ディスク）がいっぱいになった',1,'正解です。半年分の日誌で棚が埋まり、新しい注文の受付票を置けなくなりました。'],
+  ['食材庫が壊れた（データベースの障害）',0,'食材庫の計器はいつも通りです。'],
+  ['道路で事故があった（回線の障害）',0,'道路は空いていて、来店数も普通です。']],
+ fix:[
+  ['棚の中身を全部捨てる',0,'大事な記録まで消えてしまいます。何を消すか確かめてから片付けましょう。'],
+  ['コックを増やす',0,'コックの手は空いています。足りないのは棚の空きです。'],
+  ['古い日誌を倉庫へ移して空きを作り、古い日誌を自動で片付ける設定（ログローテーション）にする',1,'正解です。今すぐ空きを作り、二度とあふれないようにしました。'],
+  ['厨房を再起動する',0,'再起動しても、棚はいっぱいのままです。']],
+ ex:['業務日誌を半年分ずっと棚に積んでいたため、棚があふれ、新しい注文の受付票を置けなくなりました。古い日誌を倉庫に移し、決まった期間で片付けるルールを作りました。',
+  'ログがたまり続けてディスクが満杯になり、データを書き込めなくなりました。古いログを退避して空きを作り、ログローテーション（古いログを自動で圧縮・削除する設定）で再発を防ぎました。',
+  'ディスク使用率を見張り、80%で警報を鳴らせば、満杯になる前に片付けられます。'],
+ terms:['storage','rotate']},
+{id:'i3',name:'新メニュー公開の直後にエラー',sub:'リリース後の不具合',time:'14:05',
+ alarm:'14時すぎからエラーが急増（60%）',
+ voice:['「カートに入れると画面が真っ白になる」','お問い合わせフォーム'],
+ hot:['kitchen','monitor'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','30%',30,0],['作業台の広さ（メモリ）','55%',55,0],['棚の空き（ディスク）','50%使用',50,0]],n:'厨房の手も道具もいつも通りです。'},
+  pantry:{m:[['取り出しの速さ','0.02秒',8,0],['同時に使っている人数','25%',25,0]],n:'食材庫はいつも通りです。'},
+  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['エラーになった注文','60%',60,1]],n:'お客さんは来ているのに、多くの注文が失敗しています。'},
+  log:{l:[['13:58','新しいバージョン v2.3 で営業開始',0],['14:02','エラー：支払い画面の処理で想定外の値（v2.3）',1],['14:03','同じエラーが1分に400件',1]]},
+  change:{l:[['13:58','開発チームが新バージョン v2.3 を公開（期間限定セットを追加）',1],['先週','v2.2 を公開（問題なし）',0]]}
+ },
+ cause:[
+  ['新しいバージョンに不具合がある（新レシピの間違い）',1,'正解です。v2.3を公開した4分後からエラーが出ています。変更記録と業務日誌の時刻が一致します。'],
+  ['お客さんが急に増えた',0,'来店数はいつも通りです。'],
+  ['営業許可証の期限が切れた（証明書切れ）',0,'それならお客さんは入口で警告を見るはずで、カートまで進めません。'],
+  ['棚がいっぱいになった（ディスク満杯）',0,'棚の使用は50%です。']],
+ fix:[
+  ['本番の店でプログラムを直接書き換えて直す',0,'確かめないまま本番を直すと、さらに壊すおそれがあります。'],
+  ['厨房を増やす',0,'厨房の手は空いています。レシピが間違っているので、人を増やしても同じ失敗が増えるだけです。'],
+  ['まず前のバージョン v2.2 に戻し（ロールバック）、開発チームに直してもらう',1,'正解です。まずお客さんが注文できる状態に戻し、原因の修正は落ち着いてから行います。'],
+  ['新メニューの広告を止める',0,'広告を止めても、すでに公開された間違ったレシピは直りません。']],
+ ex:['新メニュー（新バージョン）のレシピに間違いがあり、支払いで料理が止まりました。いったん前のレシピに戻して営業を続け、新レシピは試作し直すことにしました。',
+  '新しいバージョンを本番に出すこと（デプロイ）の直後に不具合が出ました。前のバージョンに戻す（ロールバック）ことで、短い時間で復旧できました。',
+  '障害の多くは「何かを変えたあと」に起きます。警報の時刻と変更記録を並べて見る習慣（変更管理）が近道です。'],
+ terms:['deploy','rollback']},
+{id:'i4',name:'注文履歴がじわじわ遅い',sub:'データベースの遅れ',time:'21:10',
+ alarm:'注文履歴の画面に12秒（いつもは1秒）',
+ voice:['「注文履歴を開くと、ずっとくるくるしてる」','アプリのレビュー'],
+ hot:['pantry'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','35%',35,0],['作業台の広さ（メモリ）','60%',60,0]],n:'コックは手が空いていて、食材が届くのを待っています。'},
+  pantry:{m:[['取り出しの速さ','4.8秒（いつもは0.02秒）',96,1],['食材庫係の手（DBのCPU）','95%',95,1],['しまってある注文の数','300万件（1年前の10倍）',80,1]],n:'食材庫で探すのにとても時間がかかっています。'},
+  road:{m:[['来店数（アクセス数）','いつも通り',40,0],['エラーになった注文','3%',6,0]],n:'道路と入口はいつも通りです。'},
+  log:{l:[['21:08','遅い取り出し 4.8秒：会員番号で注文履歴を検索',1],['','（棚札がないため、全部の棚を端から順番に調べています）',1]]},
+  change:{l:[['','最近の変更はありません',0],['','会員はこの1年で10倍に増えた',1]]}
+ },
+ cause:[
+  ['厨房のコックが足りない',0,'コックの手は35%で空いています。待っているのは食材です。'],
+  ['食材庫に棚札（索引）がなく、探すたびに全部の棚を見ている（インデックスがない）',1,'正解です。注文が10倍に増え、端から探すやり方では間に合わなくなりました。'],
+  ['道路が混んでいる',0,'道路はいつも通りです。'],
+  ['新しいバージョンの不具合',0,'最近の変更はありません。']],
+ fix:[
+  ['よく探す「会員番号」に棚札をつける（インデックスを作る）',1,'正解です。棚札を見ればすぐ場所がわかり、0.02秒に戻りました。'],
+  ['古い注文を全部捨てる',0,'お客さんの大切な記録が消えてしまいます。'],
+  ['厨房（Webサーバー）を増やす',0,'待たされているのは食材庫なので、厨房を増やしても速くなりません。'],
+  ['食材庫を再起動する',0,'一瞬は落ち着いても、探し方が同じなのですぐ遅くなります。']],
+ ex:['お店が繁盛して食材（注文）が10倍に増えたのに、棚札がないまま端から探していました。よく探す会員番号に棚札をつけて、すぐ取り出せるようにしました。',
+  'データが増えて、データベースの検索が遅くなりました。インデックス（索引）を作ると、全件を調べずに目的のデータへたどり着けます。',
+  '画面の応答時間（レスポンスタイム）だけでなく、データベースの応答時間とデータ量の伸びも見張ると、じわじわ遅くなる前に気づけます。'],
+ terms:['index','resp']},
+{id:'i5',name:'店にたどり着けないお客さん',sub:'住所録の設定ミス',time:'10:20',
+ alarm:'来店数がいつもの1/10に急減',
+ voice:['「お店のページが『見つかりません』と出る。友だちは開けるらしい」','SNSへの書き込み'],
+ hot:['dns','road'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','5%',5,1],['作業台の広さ（メモリ）','40%',40,0]],n:'暇すぎます。お客さんが来ないのも異常のサインです。'},
+  pantry:{m:[['取り出しの速さ','0.02秒',8,0]],n:'食材庫はいつも通りです。'},
+  road:{m:[['来店数（アクセス数）','毎分60（いつもの1/10）',10,1],['道路の混み具合（回線）','5%',5,0],['エラーになった注文','0%',0,0]],n:'たどり着いたお客さんには、ちゃんと料理を出せています。'},
+  log:{l:[['10:15','来店記録が急に減る',1],['','厨房のエラーはありません',0]]},
+  change:{l:[['10:10','担当者が地図の住所録（DNS）を変更：引っ越し先の新しい番地（IPアドレス）に書き換え',1],['','新しい店舗はまだ準備中',1]]}
+ },
+ cause:[
+  ['厨房が止まった',0,'たどり着いたお客さんには料理を出せています。'],
+  ['住所録（DNS）に、まだ準備中の新しい番地が登録された',1,'正解です。住所録を書き換えた5分後から来店が減っています。住所録が新しくなったお客さんから、準備中の空き店舗に案内されています。'],
+  ['営業許可証の期限切れ（証明書切れ）',0,'それなら「見つかりません」ではなく、入口で警告が出ます。'],
+  ['食材庫の故障',0,'食材庫はいつも通りです。']],
+ fix:[
+  ['厨房を再起動する',0,'厨房は元気です。お客さんが別の番地に向かっています。'],
+  ['住所録を元の番地に戻し、引っ越しは新しい店の準備ができてから切り替える',1,'正解です。住所録の書き換えは、全国に行き渡るまで時間がかかることもあるので、切り替えは計画的に行います。'],
+  ['道路を広げる（回線を太くする）',0,'道路は空いています。'],
+  ['チラシを配り直す',0,'チラシの店の名前は正しく、問題は名前から番地を引く住所録の方です。']],
+ ex:['引っ越しの準備中に、地図の住所録を先に新しい番地へ書き換えてしまいました。お客さんは空き店舗に向かい、迷子になっていました。住所録を元に戻して解決しました。',
+  'DNSの設定を誤って、まだ動いていないサーバーのIPアドレスを登録していました。サーバー自体は正常なのに、利用者が届かない典型的なケースです。',
+  'お店の中の計器が正常でも、外から届かないことがあります。お客さんの目線で外から定期的にアクセスして確かめる「外形監視」が効きます。'],
+ terms:['ip','synth']},
+{id:'i6',name:'朝から注文がゼロ',sub:'証明書の期限切れ',time:'09:15',
+ alarm:'朝9時から注文が0件',
+ voice:['「『この接続ではプライバシーが保護されません』と警告が出て怖い」','お問い合わせの電話'],
+ hot:['door'],
+ src:{
+  kitchen:{m:[['コックの手（CPU）','4%',4,0],['作業台の広さ（メモリ）','40%',40,0]],n:'厨房は暇です。'},
+  pantry:{m:[['取り出しの速さ','0.02秒',8,0]],n:'食材庫はいつも通りです。'},
+  road:{m:[['入口まで来たお客さん','いつもの3割',30,1],['店内に入ったお客さん','0人',0,1]],n:'お客さんは入口まで来て、そこで引き返しています。'},
+  log:{l:[['00:00','入口の接続に失敗：証明書の有効期限が切れています',1],['','証明書の有効期限：昨日まで',1]]},
+  change:{l:[['','最近の変更はありません',0],['1年前','担当者が手作業で証明書を更新',1]]}
+ },
+ cause:[
+  ['住所録の設定ミス',0,'お客さんは入口までは来られています。'],
+  ['営業許可証（サーバー証明書）の期限が切れ、入口で「怪しい店」と警告が出ている',1,'正解です。0時に期限が切れ、ブラウザがお客さんに警告を出しています。'],
+  ['悪い人に乗っ取られた',0,'業務日誌に怪しい記録はなく、原因は証明書の期限です。'],
+  ['食材庫の故障',0,'食材庫はいつも通りです。']],
+ fix:[
+  ['お客さんに「警告は無視して入って」と案内する',0,'警告を無視する癖をつけると、本物の偽サイトにだまされやすくなります。'],
+  ['証明書を更新して入口に付け直し、次からは自動更新と期限前の警報を設定する',1,'正解です。すぐに注文が戻りました。'],
+  ['厨房を増やす',0,'厨房は暇です。'],
+  ['店をしばらく閉める',0,'更新すればすぐ開けられます。']],
+ ex:['1年ごとに更新が必要な営業許可証を、うっかり切らしてしまいました。お客さんは入口で「この店は怪しいかも」と警告され、入るのをやめていました。許可証を更新し、次からは自動で更新するようにしました。',
+  'SSL/TLSのサーバー証明書の有効期限が切れ、ブラウザが警告を出していました。サーバーもネットワークも正常なのに売上が止まる、気づきにくい障害です。',
+  '証明書の期限を監視し、30日前に警報を鳴らします。手作業の更新は忘れやすいので、自動更新にしておくと安心です。'],
+ terms:['cert']}
+];
+const STAGES=[BUILD,...INC.map(s=>({...s,kind:'inc'}))];
+
+const TERMS={
+ server:['サーバー','厨房','注文（リクエスト）を受けて料理（画面やデータ）を作るコンピューター。','build'],
+ cloud:['クラウド','レンタルキッチン','使う分だけ借りられるサーバー。すぐ増やせて、使った分だけ払う。','build'],
+ onprem:['オンプレミス','自前の厨房','会社が自分でサーバーを買って置くやり方。自由がきくが時間とお金がかかる。','build'],
+ db:['データベース','食材庫','注文や会員などの情報を整理してしまい、すぐ取り出せるようにする仕組み。','build'],
+ dns:['ドメインとDNS','店の名前と地図の住所録','覚えやすい名前（ドメイン）を、コンピューターの番地（IPアドレス）に変える仕組み。','build'],
+ https:['HTTPS','鍵付きの入口','通信を暗号にして、途中で盗み見や書き換えをされないようにする仕組み。','build'],
+ mon:['監視とアラート','計器盤と警報ベル','サーバーなどの状態を見張り、おかしな値になったら知らせる仕組み。','build'],
+ log:['ログ','業務日誌','いつ何が起きたかの記録。障害の原因を探す手がかりになる。','build'],
+ cpu:['CPU','コックの手','計算をする部品。使用率が100%に近いと処理が追いつかない。','i1'],
+ scale:['スケールアウト','厨房を増やす','サーバーの台数を増やして、たくさんの処理をこなせるようにすること。','i1'],
+ lb:['ロードバランサー','入口の案内係','たくさんのアクセスを、複数のサーバーに振り分ける仕組み。','i1'],
+ storage:['ストレージ（ディスク）','棚','データやログを置いておく場所。満杯になると書き込めなくなる。','i2'],
+ rotate:['ログローテーション','古い日誌の片付け','古いログを決まった期間で圧縮・削除し、ディスクがあふれないようにする設定。','i2'],
+ deploy:['デプロイ','新メニューを出す','新しいプログラムを本番の環境に出すこと。','i3'],
+ rollback:['ロールバック','前のレシピに戻す','不具合が出たとき、前のバージョンに戻すこと。','i3'],
+ index:['インデックス','棚札','データの索引。全件を調べずに、目的のデータへすぐたどり着ける。','i4'],
+ resp:['レスポンスタイム','料理が出るまでの時間','操作してから結果が返ってくるまでの時間。利用者の体感に直結する。','i4'],
+ ip:['IPアドレス','番地','ネットワーク上の住所を表す数字。DNSが名前からこれを引く。','i5'],
+ synth:['外形監視','お客さん目線の見回り','外から利用者と同じようにアクセスして、正しく使えるかを定期的に確かめる監視。','i5'],
+ cert:['サーバー証明書','営業許可証','サイトが本物であることを示し、HTTPSの鍵の役目もする。期限がある。','i6']
+};
+
+let st={done:{},cur:null,run:null};
+const KEY='itops-restaurant-v1';
+const app=document.getElementById('app');
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stars(n){let s='';for(let i=1;i<=3;i++)s+=i<=n?'★':'<i>★</i>';return '<span class="stars" aria-label="星'+n+'つ">'+s+'</span>'}
+function stage(id){return STAGES.find(s=>s.id===id)}
+function unlocked(i){return i===0||!!st.done[STAGES[i-1].id]}
+
+function scene(o){
+ o=o||{};
+ const built=o.built||PARTS;const hot=o.hot||[];
+ const cls=p=>'part'+(built.includes(p)?'':' dim')+(hot.includes(p)?' hot':'');
+ const extra=!!st.done.i1;
+ const tag=(x,y,w,a,b)=>'<g class="tag"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="46" rx="10"/><text x="'+(x+10)+'" y="'+(y+20)+'">'+a+'</text><text class="s" x="'+(x+10)+'" y="'+(y+39)+'">'+b+'</text></g>';
+ const cook=(x,c)=>'<g transform="translate('+x+',0)"><ellipse cx="0" cy="338" rx="24" ry="5" fill="#000" opacity=".18"/><rect x="-16" y="276" width="32" height="58" rx="10" fill="#fff" stroke="#c9beb3"/><circle cx="0" cy="262" r="15" fill="#f2c9a5"/><path d="M-15 252 q0-22 15-22 q15 0 15 22z" fill="#fff" stroke="#c9beb3"/><circle cx="-5" cy="262" r="2" fill="#333"/><circle cx="5" cy="262" r="2" fill="#333"/><rect x="-16" y="300" width="32" height="6" fill="'+c+'"/></g>';
+ return '<svg class="sc" viewBox="0 0 800 460" role="img" aria-label="出前レストランの断面図。道路、住所録、入口、案内係、厨房、計器盤、食材庫、棚が描かれている">'
+ +'<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ea"/><stop offset="1" stop-color="#e4f4fa"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeedd"/><stop offset="1" stop-color="#f1dcc3"/></linearGradient></defs>'
+ +'<rect width="800" height="460" fill="url(#sky)"/>'
+ +'<circle cx="70" cy="62" r="30" fill="#fff4c2"/>'
+ +'<path d="M0 360 q120-40 240-10 t280 0 t280-10 V400 H0z" fill="#b9dcc0" opacity=".7"/>'
+ // building
+ +'<rect x="150" y="70" width="620" height="320" fill="url(#wall)" stroke="#7a5a42" stroke-width="3"/>'
+ +'<rect x="140" y="44" width="640" height="38" rx="6" fill="#d63f2a"/>'
+ +'<text x="460" y="71" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif" font-weight="800" font-size="22" fill="#fff">出前レストラン</text>'
+ +'<line x1="330" y1="82" x2="330" y2="390" stroke="#7a5a42" stroke-width="3"/><line x1="590" y1="82" x2="590" y2="390" stroke="#7a5a42" stroke-width="3"/><line x1="590" y1="236" x2="770" y2="236" stroke="#7a5a42" stroke-width="3"/>'
+ // road
+ +'<g id="p-road" class="'+cls('road')+'"><rect x="0" y="390" width="800" height="70" fill="#4d525a"/><path d="M0 425 H800" stroke="#f4f0e6" stroke-width="4" stroke-dasharray="26 18"/>'
+ +'<g transform="translate(250,388)"><ellipse cx="22" cy="40" rx="30" ry="5" fill="#000" opacity=".25"/><circle cx="0" cy="30" r="10" fill="#222"/><circle cx="46" cy="30" r="10" fill="#222"/><path d="M-4 24 h40 l10-14 h-14 l-6 14" fill="#d63f2a"/><rect x="-10" y="-2" width="26" height="22" rx="4" fill="#ffc23d"/><circle cx="34" cy="0" r="9" fill="#f2c9a5"/><path d="M25-2 q9-14 18 0z" fill="#d63f2a"/></g>'
+ +'<rect class="hl" x="4" y="392" width="792" height="64"/>'+tag(520,402,230,'道路','ネットワーク')+'</g>'
+ // dns signpost
+ +'<g id="p-dns" class="'+cls('dns')+'"><rect x="66" y="200" width="8" height="190" fill="#7a5a42"/><rect x="14" y="196" width="112" height="76" rx="8" fill="#fff" stroke="#7a5a42" stroke-width="3"/><path d="M28 214 h84 M28 232 h60 M28 250 h72" stroke="#22719a" stroke-width="5" stroke-linecap="round"/><circle cx="104" cy="248" r="7" fill="#d63f2a"/>'
+ +'<g transform="translate(100,330)"><ellipse cx="0" cy="58" rx="18" ry="4" fill="#000" opacity=".2"/><rect x="-12" y="10" width="24" height="46" rx="9" fill="#22719a"/><circle cx="0" cy="0" r="12" fill="#f2c9a5"/><path d="M-12-2 q0-16 12-16 q12 0 12 16 q-6-6-12-6 q-6 0-12 6z" fill="#3b2a20"/><rect x="10" y="18" width="10" height="16" rx="2" fill="#333"/></g>'
+ +'<rect class="hl" x="8" y="190" width="124" height="88"/>'+tag(8,140,130,'住所録','DNS')+'</g>'
+ // door
+ +'<g id="p-door" class="'+cls('door')+'"><rect x="168" y="250" width="66" height="140" rx="4" fill="#a8693f" stroke="#7a5a42" stroke-width="3"/><rect x="178" y="262" width="46" height="50" rx="3" fill="#cfe9f4"/><circle cx="222" cy="330" r="5" fill="#ffc23d"/><path d="M196 330 v-8 a5 5 0 0 1 10 0 v8" fill="none" stroke="#333" stroke-width="3"/><rect x="193" y="329" width="16" height="13" rx="2" fill="#333"/>'
+ +'<rect x="250" y="160" width="62" height="48" rx="3" fill="#fff" stroke="#c49a2c" stroke-width="4"/><path d="M260 176 h42 M260 188 h30" stroke="#9a8a7a" stroke-width="3"/><circle cx="298" cy="198" r="7" fill="#d63f2a"/>'
+ +'<rect class="hl" x="160" y="152" width="160" height="244"/>'+tag(160,96,160,'鍵付きの入口','HTTPSと証明書')+'</g>'
+ // lb
+ +'<g id="p-lb" class="'+(extra?cls('lb'):'part dim')+'"><g transform="translate(280,0)"><ellipse cx="0" cy="388" rx="20" ry="4" fill="#000" opacity=".2"/><rect x="-14" y="318" width="28" height="66" rx="10" fill="#d63f2a"/><circle cx="0" cy="302" r="14" fill="#f2c9a5"/><path d="M-14 300 q0-18 14-18 q14 0 14 18z" fill="#3b2a20"/><path d="M14 330 l26-12" stroke="#f2c9a5" stroke-width="8" stroke-linecap="round"/></g>'
+ +'<rect class="hl" x="252" y="278" width="62" height="114"/>'+tag(236,226,92,'案内係','LB')+'</g>'
+ // kitchen
+ +'<g id="p-kitchen" class="'+cls('kitchen')+'"><rect x="342" y="336" width="236" height="52" fill="#9aa3ad" stroke="#6b737c" stroke-width="2"/><rect x="342" y="330" width="236" height="10" fill="#c4ccd4"/><circle cx="392" cy="334" r="10" fill="#333"/><circle cx="452" cy="334" r="10" fill="#333"/><circle cx="512" cy="334" r="10" fill="#333"/><path d="M380 318 q6-12 0-22 M452 316 q6-12 0-22" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>'
+ +cook(380,'#d63f2a')+cook(460,'#22719a')+(extra?cook(540,'#ffc23d'):'')
+ +'<rect class="hl" x="338" y="166" width="246" height="226"/>'+tag(344,172,170,'厨房','サーバー（クラウド）')+'</g>'
+ // monitor
+ +'<g id="p-monitor" class="'+cls('monitor')+'"><rect x="350" y="94" width="186" height="62" rx="8" fill="#2b2f36"/>'
+ +[384,442,500].map((x,i)=>'<circle cx="'+x+'" cy="125" r="22" fill="#f4f0e6"/><path d="M'+(x-16)+' 128 a16 16 0 0 1 32 0" fill="none" stroke="#22719a" stroke-width="4"/><line x1="'+x+'" y1="128" x2="'+(x+(i===0&&hot.length?14:-8))+'" y2="'+(i===0&&hot.length?118:114)+'" stroke="#d63f2a" stroke-width="3"/>').join('')
+ +'<g class="'+(o.ring?'ring':'')+'"><path d="M622 80 q13-10 26 0 l4 26 h-34z" fill="#ffc23d" stroke="#8a6200" stroke-width="2"/><circle cx="635" cy="110" r="4" fill="#8a6200"/></g>'
+ +'<rect class="hl" x="344" y="88" width="316" height="74"/>'+tag(542,118,112,'計器盤','監視')+'</g>'
+ // pantry
+ +'<g id="p-pantry" class="'+cls('pantry')+'"><rect x="606" y="132" width="150" height="96" fill="#c69563" stroke="#7a5a42" stroke-width="2"/><path d="M606 162 h150 M606 194 h150" stroke="#7a5a42" stroke-width="3"/>'
+ +[0,1,2].map(r=>[0,1,2,3,4].map(c=>'<rect x="'+(614+c*28)+'" y="'+(138+r*32)+'" width="20" height="22" rx="4" fill="'+['#e9533d','#f5b83a','#7cb36b','#e9533d','#c2d7e8'][(c+r)%5]+'"/>').join('')).join('')
+ +'<rect class="hl" x="600" y="126" width="162" height="106"/>'+tag(600,86,164,'食材庫','データベース')+'</g>'
+ // shelf + log
+ +'<g id="p-shelf" class="'+cls('shelf')+'"><rect x="606" y="256" width="96" height="128" fill="#b88554" stroke="#7a5a42" stroke-width="2"/><path d="M606 298 h96 M606 340 h96" stroke="#7a5a42" stroke-width="3"/>'
+ +[0,1,2].map(r=>[0,1,2,3,4,5].map(c=>'<rect x="'+(611+c*15)+'" y="'+(264+r*42)+'" width="11" height="30" rx="2" fill="'+(c%2?'#5a7fa3':'#e8dcc8')+'"/>').join('')).join('')
+ +'<rect x="712" y="340" width="50" height="44" fill="#9b6b42"/><rect x="716" y="326" width="40" height="16" rx="2" fill="#fff" stroke="#7a5a42" transform="rotate(-6 736 334)"/>'
+ +'<rect class="hl" x="600" y="244" width="166" height="146"/>'+tag(660,250,104,'棚','ストレージ')+tag(660,284,104,'業務日誌','ログ')+'</g>'
+ +'</svg>';
+}
+
+function home(){
+ const total=STAGES.reduce((a,s)=>a+(st.done[s.id]||0),0);
+ const all=STAGES.every(s=>st.done[s.id]);
+ const nextI=STAGES.findIndex(s=>!st.done[s.id]);
+ app.innerHTML='<section class="hero"><div class="in"><div><h2>お店を開いて、<br>障害を直そう</h2><p>Webサービスを「出前もできるレストラン」にたとえて、立ち上げから障害対応までを体験します。計器盤と業務日誌を調べ、原因と対処を選んでお店を守りましょう。</p>'
+ +'<button class="big" id="startBtn" type="button">'+(nextI<0?'もう一度遊ぶ':nextI===0?'開店準備をはじめる':'つづきから：'+esc(STAGES[nextI].name))+'</button></div>'
+ +scene({ring:false})+'</div></section>'
+ +'<div class="wrap">'+(all?'<div class="done-all">全ステージをクリアしました。あなたは立派な店長です。星の合計 '+total+'／'+STAGES.length*3+'</div>':'')
+ +'<div class="sec"><h3>ステージ</h3><span>星の合計 '+total+'／'+STAGES.length*3+'</span></div>'
+ +'<div class="stages">'+STAGES.map((s,i)=>'<button class="st" type="button" data-st="'+s.id+'"'+(unlocked(i)?'':' disabled')+'><span class="n">'+(i===0?'準備':'障害 '+i)+'</span><b>'+esc(s.name)+'</b><small>'+esc(s.sub)+'</small>'+(st.done[s.id]?stars(st.done[s.id]):unlocked(i)?'<small>まだ遊んでいません</small>':'<small>前のステージをクリアすると遊べます</small>')+'</button>').join('')+'</div>'
+ +'<div class="sec"><h3>用語帳</h3><span>クリアすると言葉が増えます</span></div>'
+ +'<div class="gl">'+Object.values(TERMS).map(t=>st.done[t[3]]?'<div class="term"><b>'+t[0]+'</b><em>たとえ：'+t[1]+'</em><p>'+t[2]+'</p></div>':'<div class="term lock"><b>？？？</b><em>「'+esc(stage(t[3]).name)+'」で覚えます</em></div>').join('')+'</div>'
+ +'<div class="sec"><span>遊んだ記録はこのブラウザにだけ残ります。</span><button class="ghost" id="resetBtn" type="button">記録を消す</button></div></div>';
+ window.scrollTo(0,0);
+}
+
+function start(id){
+ const s=stage(id);
+ st.cur=id;
+ st.run=s.kind==='build'?{q:0,wrong:0,picked:[]}:{seen:[],min:0,phase:'inv',picked:[]};
+ save();render(true);
+}
+
+function built(){
+ if(st.cur==='build'&&!st.done.build){return BUILD.qs.slice(0,st.run.q).flatMap(q=>q.parts)}
+ return PARTS;
+}
+
+function play(top){
+ const s=stage(st.cur);const r=st.run;
+ const left='<div class="left">'+hud(s)+'<div id="scene">'+sceneFor(s)+'</div></div>';
+ app.innerHTML='<div class="wrap"><div class="game">'+left+'<div class="panel" id="panel">'+(s.kind==='build'?buildPanel(s,r):incPanel(s,r))+'</div></div></div>';
+ if(top)window.scrollTo(0,0);
+}
+function hud(s){
+ const r=st.run;
+ const idx=STAGES.indexOf(s);
+ let h='<div class="hud"><span class="pill r">'+(idx===0?'準備':'障害 '+idx)+'</span><span class="pill">'+esc(s.name)+'</span>';
+ if(s.kind==='inc')h+='<span class="pill" id="clock">発生から '+r.min+'分</span>';
+ return h+'</div>';
+}
+function sceneFor(s){
+ const r=st.run;
+ if(s.kind==='build')return scene({built:built()});
+ const hot=r.phase==='done'?[]:[...new Set(r.seen.flatMap(k=>s.src[k].m&&s.src[k].m.some(x=>x[3])||s.src[k].l&&s.src[k].l.some(x=>x[2])?SRCPART[k]:[]).concat(r.phase!=='inv'?s.hot:[]))];
+ return scene({hot,ring:r.phase!=='done'});
+}
+
+function buildPanel(s,r){
+ if(r.q>=s.qs.length){
+  const n=r.wrong===0?3:r.wrong===1?2:1;
+  return '<div class="win"><h3>開店しました！</h3>'+stars(n)+'<p>出前の注文サイトがオープンしました。ここからは、営業中に起きるトラブルを直していきます。</p></div>'
+  +'<div class="box ex"><h3>このステージで覚えた言葉</h3><div class="chips">'+Object.values(TERMS).filter(t=>t[3]==='build').map(t=>'<span class="chip">'+t[1]+'＝'+t[0]+'</span>').join('')+'</div></div>'
+  +'<div class="acts"><button class="go" type="button" data-next="i1">障害 1 へ進む</button><button class="ghost" type="button" data-home="1">ステージ一覧</button></div>';
+ }
+ const q=s.qs[r.q];
+ const fb=r.fb?'<div class="fb '+(r.fb[0]?'yes':'no')+'">'+r.fb[1]+'</div>':'';
+ return '<div class="box"><div class="steps">'+s.qs.map((_,i)=>'<i class="'+(i<r.q||(i===r.q&&r.ok)?'on':'')+'"></i>').join('')+'</div>'
+ +'<p class="q">'+q.q+'</p><p class="cond">'+q.c+'</p><div class="opts">'
+ +q.o.map((o,i)=>{const p=r.picked.includes(i);return '<button class="opt'+(p?(o[1]?' yes':' no'):'')+'" type="button" data-b="'+i+'"'+(p||r.ok?' disabled':'')+'>'+o[0]+'</button>'}).join('')
+ +'</div></div>'+fb+(r.ok?'<div class="acts"><button class="go" type="button" id="nextQ">'+(r.q===s.qs.length-1?'開店する':'次へ')+'</button></div>':'');
+}
+
+function srcHtml(s,k){
+ const d=s.src[k];
+ const bad=d.m?d.m.some(x=>x[3]):d.l.some(x=>x[2]);
+ let b='';
+ if(d.m)b=d.m.map(x=>'<div class="row'+(x[3]?' bad':'')+'"><span>'+x[0]+'</span><span class="bar"><i style="width:'+Math.max(2,x[2])+'%"></i></span><span class="v">'+x[1]+'</span></div>').join('');
+ else b='<div class="log">'+d.l.map(x=>'<div class="'+(x[2]?'bad':'')+'">'+(x[0]?x[0]+'  ':'')+x[1]+'</div>').join('')+'</div>';
+ return '<div class="res'+(bad?' bad':'')+'" id="r-'+k+'"><h4>'+SRC[k][0]+'（'+SRC[k][1]+'）'+(bad?' ：気になる点あり':' ：いつも通り')+'</h4>'+b+(d.n?'<p class="note">'+d.n+'</p>':'')+'</div>';
+}
+
+function incPanel(s,r){
+ let h='<div class="alarm"><small>'+s.time+' 警報ベルが鳴りました</small><b>'+s.alarm+'</b></div>'
+ +'<div class="voice">'+s.voice[0]+'<small>'+s.voice[1]+'</small></div>';
+ if(r.phase==='done')return h+donePanel(s,r);
+ h+='<div class="box"><h3>1. 調べる</h3><div class="srcs">'+Object.keys(SRC).map(k=>{const sn=r.seen.includes(k);const d=s.src[k];const bad=d.m?d.m.some(x=>x[3]):d.l.some(x=>x[2]);return '<button class="src'+(sn?(bad?' clue':' seen'):'')+'" type="button" data-src="'+k+'">'+SRC[k][0]+'<span>'+SRC[k][1]+(sn?(bad?'・気になる点あり':'・いつも通り'):'・調べると2分')+'</span></button>'}).join('')+'</div></div>';
+ if(r.seen.length)h+='<div class="panel">'+r.seen.slice().reverse().map(k=>srcHtml(s,k)).join('')+'</div>';
+ const ph=r.phase;
+ const list=ph==='inv'?null:ph==='cause'?s.cause:s.fix;
+ if(ph==='inv'){
+  h+='<div class="box"><h3>2. 原因を決める</h3><p class="cond">手がかりが集まったら原因を選びます。外れると10分かかります。</p><button class="go" id="toCause" type="button"'+(r.seen.length?'':' disabled')+'>原因を選ぶ</button>'+(r.seen.length?'':'<p class="note">まず1つ以上調べましょう。</p>')+'</div>';
+ }else{
+  if(ph==='fix')h+='<div class="fb yes"><b>原因：</b>'+s.cause.find(c=>c[1])[2]+'</div>';
+  h+='<div class="box"><h3>'+(ph==='cause'?'2. 原因はどれ？':'3. どう直す？')+'</h3><div class="opts">'+list.map((o,i)=>{const p=r.picked.includes(i);return '<button class="opt'+(p?' no':'')+'" type="button" data-'+ph+'="'+i+'"'+(p?' disabled':'')+'>'+o[0]+'</button>'}).join('')+'</div></div>';
+  if(r.fb)h+='<div class="fb no">'+r.fb+'</div>';
+  if(ph==='cause')h+='<div class="acts"><button class="ghost" id="backInv" type="button">もっと調べる</button></div>';
+ }
+ return h;
+}
+function score(m){return m<=18?3:m<=32?2:1}
+function donePanel(s,r){
+ const n=score(r.min);
+ return '<div class="win"><h3>復旧しました！</h3>'+stars(n)+'<p>発生から'+r.min+'分で直しました。'+(n<3?'星3つは18分以内です。':'')+'</p></div>'
+ +'<div class="fb yes"><b>対処：</b>'+s.fix.find(c=>c[1])[2]+'</div>'
+ +'<div class="box ex"><h3>ふりかえり</h3><h4>お店でいうと</h4><p>'+s.ex[0]+'</p><h4>ITの言葉でいうと</h4><p>'+s.ex[1]+'</p><h4>早く気づくには</h4><p>'+s.ex[2]+'</p><h4>覚えた言葉</h4><div class="chips">'+s.terms.map(t=>'<span class="chip">'+TERMS[t][1]+'＝'+TERMS[t][0]+'</span>').join('')+'</div></div>'
+ +'<div class="acts">'+(STAGES.indexOf(s)<STAGES.length-1?'<button class="go" type="button" data-next="'+STAGES[STAGES.indexOf(s)+1].id+'">次の障害へ</button>':'<button class="go" type="button" data-home="1">ステージ一覧で結果を見る</button>')+'<button class="ghost" type="button" data-retry="'+s.id+'">もう一度</button><button class="ghost" type="button" data-home="1">ステージ一覧</button></div>';
+}
+
+function finish(s,n){st.done[s.id]=Math.max(st.done[s.id]||0,n)}
+
+function render(top){if(st.cur)play(top);else home()}
+
+function act(e){
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const s=st.cur&&stage(st.cur);const r=st.run;const d=b.dataset;
+ if(b.id==='homeBtn'||d.home){st.cur=null;st.run=null;save();home();return}
+ if(b.id==='startBtn'){const i=STAGES.findIndex(x=>!st.done[x.id]);start(STAGES[i<0?0:i].id);return}
+ if(b.id==='resetBtn'){if(b.dataset.sure){st={done:{},cur:null,run:null};save();home()}else{b.dataset.sure='1';b.textContent='本当に消す'}return}
+ if(d.st){start(d.st);return}
+ if(d.next){start(d.next);return}
+ if(d.retry){start(d.retry);return}
+ if(!s)return;
+ if(d.b!==undefined){
+  const i=+d.b;const o=s.qs[r.q].o[i];r.picked.push(i);
+  if(o[1]){r.ok=true;r.fb=[1,o[2]]}else{r.wrong++;r.fb=[0,o[2]]}
+  save();play();return;
+ }
+ if(b.id==='nextQ'){r.q++;r.picked=[];r.ok=false;r.fb=null;if(r.q>=s.qs.length)finish(s,r.wrong===0?3:r.wrong===1?2:1);save();play();return}
+ if(d.src){
+  const k=d.src;
+  if(!r.seen.includes(k)){r.seen.push(k);r.min+=2}
+  save();play();
+  const el=document.getElementById('r-'+k);if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  return;
+ }
+ if(b.id==='toCause'){r.phase='cause';r.picked=[];r.fb=null;save();play();return}
+ if(b.id==='backInv'){r.phase='inv';r.picked=[];r.fb=null;save();play();return}
+ if(d.cause!==undefined||d.fix!==undefined){
+  const ph=r.phase;const i=+(d.cause!==undefined?d.cause:d.fix);const o=(ph==='cause'?s.cause:s.fix)[i];
+  if(o[1]){r.min+=3;r.picked=[];r.fb=null;if(ph==='cause')r.phase='fix';else{r.phase='done';finish(s,score(r.min))}save();play(true);return}
+  r.picked.push(i);r.min+=10;r.fb='外れ：'+o[2]+'（10分かかりました）';save();play();
+  const f=document.querySelector('.fb.no');if(f)f.scrollIntoView({block:'nearest',behavior:'smooth'});
+  return;
+ }
+}
+
+document.addEventListener('click',act);
+
+function boot(data){
+ let saved=null;
+ if(data&&data.done)saved=data;
+ else{try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}}
+ if(saved&&typeof saved==='object'&&saved.done){st={done:saved.done||{},cur:saved.cur||null,run:saved.run||null};if(st.cur&&(!stage(st.cur)||!st.run)){st.cur=null;st.run=null}}
+ render(true);
+}
+window.__game={get st(){return st},STAGES};
+if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>st);
+if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(boot);else boot(window.claude&&window.claude.hot&&window.claude.hot.data||{});
+}
+</script>
+</body>
+</html>
